@@ -1,64 +1,58 @@
-🍔 Full-Stack Food Ordering & Management System
-A modern, high-performance full-stack food ordering platform built with Next.js 14 (App Router), TypeScript, Prisma ORM, NextAuth.js, and Stripe. Designed for seamless user experience, secure payment workflows, and real-time order state mutations using React Server Actions.
+# 🍔 Food Ordering & Management System
 
-🌟 Key Features
-⚡ Next.js App Router Architecture: Utilizes Server Components for minimal client bundle size and instant initial load.
+A full-stack food ordering platform built with **Next.js 15 (App Router)**, **React 19**, and **TypeScript** — with authentication, a dynamic cart, Stripe payments, real-time updates, and multi-language support.
 
-🔒 Multi-Provider Authentication: Secure login flows powered by NextAuth.js with OAuth providers and credentials.
+**🔗 Live demo:** https://food-ordering-app-one-phi.vercel.app/en
 
-🛒 Dynamic Cart & Checkout: Seamless cart experience integrated with Stripe API for secure payment processing and webhook handling.
+## ✨ Key Features
 
-🗄️ Relational Database Management: Structured relational schema managed via Prisma ORM with automated migrations and type safety.
+- **Next.js App Router architecture** — Server Components for a small client bundle and fast initial load, Server Actions for type-safe data mutations
+- **Multi-provider authentication** — NextAuth.js (Auth.js v5) with Prisma adapter, OAuth and credentials
+- **Cart & checkout** — dynamic cart with Stripe checkout and webhook handling for payment confirmation
+- **Relational data modelling** — Prisma ORM with PostgreSQL, migrations, and end-to-end type safety
+- **Validation everywhere** — Zod schemas shared between client forms and server actions
+- **Internationalisation** — multi-language routing and messages with next-intl
+- **Real-time updates** — Pusher channels for live order/status changes
+- **Image management** — Cloudinary uploads and optimised delivery
+- **Responsive UI** — Tailwind CSS 4, Radix UI primitives, dark mode with next-themes
 
-🛡️ Strict Type Safety & Validation: End-to-end data safety using TypeScript and Zod schema validation across server actions and forms.
+## 🛠️ Tech Stack
 
-📱 Responsive & Fast UI: Styled with Tailwind CSS, optimized with next/image, achieving top-tier Core Web Vitals.
+| Area | Tools |
+|---|---|
+| Framework | Next.js 15 (App Router, Server Actions), React 19 |
+| Language | TypeScript |
+| Styling | Tailwind CSS 4, Radix UI, Lucide icons |
+| State | Redux Toolkit, Zustand |
+| Database & ORM | PostgreSQL, Prisma |
+| Authentication | NextAuth.js (Auth.js v5) |
+| Payments | Stripe |
+| Validation | Zod |
+| i18n / Realtime / Media | next-intl, Pusher, Cloudinary |
+| Deployment | Vercel |
 
-🛠️ Tech Stack
-Framework: Next.js 14 (App Router & Server Actions)
+## 🚀 Getting Started
 
-Language: TypeScript
-
-Styling: Tailwind CSS
-
-Database & ORM: Prisma ORM
-
-Authentication: NextAuth.js
-
-Payments: Stripe API
-
-Form Validation: Zod
-
-🚀 Getting Started
-Prerequisites
-Ensure you have Node.js (v18+) and npm, yarn, or pnpm installed on your machine.
-
-Installation & Local Setup
-Clone the repository:
-
+```bash
 git clone https://github.com/zszoshosha/food-ordering-app.git
 cd food-ordering-app
-
-Install dependencies:
-
 npm install
+```
 
-Set up Environment Variables:
-Create a .env file in the root directory and configure your keys:
+Create a `.env` file with your own values:
 
-DATABASE_URL="postgresql://user:password@localhost:5432/food_db?schema=public"
-NEXTAUTH_SECRET="your-nextauth-secret"
-NEXTAUTH_URL="http://localhost:3000"
-STRIPE_SECRET_KEY="your-stripe-secret-key"
-STRIPE_WEBHOOK_SECRET="your-stripe-webhook-secret"
+```env
+DATABASE_URL=
+NEXTAUTH_SECRET=
+# plus Stripe, Cloudinary and Pusher keys
+```
 
-Run Database Migrations:
-
-npx prisma db push
-
-Start the Development Server:
-
+```bash
+npx prisma migrate dev
 npm run dev
+```
 
-View the Application:
-Open http://localhost:3000 with your browser to explore the platform locally.
+## 👤 Author
+
+**Abd Elaziz Magdy** — Frontend Developer (React & Next.js), Jeddah, Saudi Arabia
+GitHub: [@zszoshosha](https://github.com/zszoshosha)
