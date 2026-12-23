@@ -5,6 +5,7 @@ import { ReduxProvider } from "@/redux/provider";
 import { Toaster } from "@/components/ui/sonner";
 import { Analytics } from "@vercel/analytics/next";
 import { getCurrentLocale } from "@/lib/getCurrentLocale";
+import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
 
 /**
  * Body font configuration for the application.
@@ -39,12 +40,31 @@ const cairo = Cairo({
 });
 
 /**
- * Metadata for the application.
+ * Fallback metadata for non-locale routes (e.g. root 404). The root
+ * layout has no locale param, so this stays English; every /[locale]
+ * route overrides it with localized metadata from the locale layout
+ * and page-level generateMetadata.
  */
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Pizza Palace - Delicious Pizza Delivery",
   description:
     "Order authentic Italian pizzas and delicious food online. Fast delivery with fresh quality ingredients.",
+  openGraph: {
+    title: "Pizza Palace - Delicious Pizza Delivery",
+    description:
+      "Order authentic Italian pizzas and delicious food online. Fast delivery with fresh quality ingredients.",
+    siteName: "Pizza Palace",
+    type: "website",
+    images: [{ url: DEFAULT_OG_IMAGE, width: 500, height: 500 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pizza Palace - Delicious Pizza Delivery",
+    description:
+      "Order authentic Italian pizzas and delicious food online. Fast delivery with fresh quality ingredients.",
+    images: [DEFAULT_OG_IMAGE],
+  },
   verification: {
     google: "O8Z4g9fWMHQRFM0wOIrvlJhRXDHQ4RUzbFWRvd86o00",
   },

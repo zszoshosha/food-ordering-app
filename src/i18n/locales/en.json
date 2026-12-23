@@ -473,5 +473,17 @@
     "markFailed": "Failed to mark order as delivered.",
     "loadFailed": "Failed to load delivery queue.",
     "authError": "You must be signed in as delivery staff or admin to access this queue."
+  },
+  "metadata": {
+    "homeTitle": "Pizza Palace - Delicious Pizza Delivery",
+    "homeDescription": "Order authentic Italian pizzas and delicious food online. Fast delivery with fresh quality ingredients, hot and fresh to your door.",
+    "menuTitle": "Our Menu",
+    "menuDescription": "Explore the Pizza Palace menu: classic, specialty, vegetarian, meat and seafood pizzas, made fresh and delivered fast.",
+    "aboutTitle": "About Us",
+    "aboutDescription": "Crafting perfect pizzas since 1990. Learn about Pizza Palace, our mission, and the quality ingredients behind every pizza.",
+    "contactTitle": "Contact Us",
+    "contactDescription": "Get in touch with Pizza Palace for orders, questions and feedback. Find our address, phone, email and opening hours.",
+    "productFallbackDescription": "Discover this menu item at Pizza Palace and order it fresh online.",
+    "productNotFoundTitle": "Product Not Found"
   }
 }

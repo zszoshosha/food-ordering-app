@@ -2,6 +2,9 @@ import Bestsellers from "./_components/Bestsellers";
 import Hero from "./_components/Hero";
 import About from "./_components/About";
 import Contact from "./_components/Contact";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 
 type PostalAddressSchema = {
   "@type": "PostalAddress";
@@ -28,10 +31,6 @@ type RestaurantSchema = {
   priceRange: string;
   openingHoursSpecification: OpeningHoursSpecificationSchema[];
 };
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "https://food-ordering-app-one-phi.vercel.app";
 
 const restaurantJsonLd: RestaurantSchema = {
   "@context": "https://schema.org",
@@ -67,6 +66,25 @@ const restaurantJsonLd: RestaurantSchema = {
 
 const toJsonLdString = (value: unknown) =>
   JSON.stringify(value).replace(/</g, "\\u003c");
+
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
+  return buildLocalizedMetadata({
+    locale,
+    path: "",
+    title: t("homeTitle"),
+    description: t("homeDescription"),
+    siteName: tCommon("brand"),
+    absoluteTitle: true,
+  });
+}
 
 /**
  * Home page component.

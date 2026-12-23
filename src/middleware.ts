@@ -163,7 +163,12 @@ export default async function middleware(request: NextRequest) {
     }
   }
 
-  if (publicPaths.has(normalizedPath)) {
+  // Public storefront: exact public paths plus product detail pages
+  // under /menu/<category>/<product> (advertised in the sitemap).
+  if (
+    publicPaths.has(normalizedPath) ||
+    routeStartsWith(normalizedPath, "/menu")
+  ) {
     return intlMiddleware(request);
   }
 

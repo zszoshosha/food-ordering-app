@@ -14,12 +14,13 @@ import Header from "@/components/header";
 import { locales } from "@/i18n/config";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
+import { buildLocalizedMetadata, SITE_URL } from "@/lib/seo";
 import { notFound } from "next/navigation";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_APP_URL ||
-  "https://food-ordering-app-one-phi.vercel.app";
 
 type LocaleLayoutParams = {
   locale: string;
@@ -30,26 +31,43 @@ type LocaleLayoutProps = Readonly<{
   params: Promise<LocaleLayoutParams>;
 }>;
 
+/**
+ * Default localized metadata for every locale route: title template,
+ * description, Open Graph and Twitter card in the active language.
+ * Individual pages override title/description and set their own
+ * canonical + hreflang alternates (see buildLocalizedMetadata), so no
+ * canonical is set here — inheriting the home canonical on subpages
+ * would point search engines at the wrong URL.
+ */
 export async function generateMetadata({
   params,
 }: {
   params: Promise<LocaleLayoutParams>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
+  const brand = tCommon("brand");
 
-  const languages = Object.fromEntries(
-    locales.map((supportedLocale) => [supportedLocale, `/${supportedLocale}`]),
-  );
+  const defaults = buildLocalizedMetadata({
+    locale,
+    path: "",
+    title: t("homeTitle"),
+    description: t("homeDescription"),
+    siteName: brand,
+    absoluteTitle: true,
+  });
 
   return {
+    ...defaults,
     metadataBase: new URL(SITE_URL),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        ...languages,
-        "x-default": `/${locales[0]}`,
-      },
+    title: {
+      default: t("homeTitle"),
+      template: `%s | ${brand}`,
     },
+    // Canonical/hreflang and og:url belong to each page, not the layout.
+    alternates: undefined,
+    openGraph: { ...defaults.openGraph, url: undefined },
     verification: {
       google: "O8Z4g9fWMHQRFM0wOIrvlJhRXDHQ4RUzbFWRvd86o00",
     },

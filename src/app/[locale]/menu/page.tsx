@@ -10,6 +10,8 @@ import { db, withPrismaRetry } from "@/lib/prisma";
 import { ProductWithRelations } from "@/types/Product";
 import { getTranslations } from "next-intl/server";
 import { formatNumber } from "@/lib/formatters";
+import type { Metadata } from "next";
+import { buildLocalizedMetadata } from "@/lib/seo";
 
 type MenuPageParams = {
   locale: string;
@@ -97,6 +99,24 @@ const buildMenuHref = (
   const query = params.toString();
   return query ? `/${locale}/menu?${query}` : `/${locale}/menu`;
 };
+
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
+  return buildLocalizedMetadata({
+    locale,
+    path: "/menu",
+    title: t("menuTitle"),
+    description: t("menuDescription"),
+    siteName: tCommon("brand"),
+  });
+}
 
 export default async function MenuPage({
   params,
