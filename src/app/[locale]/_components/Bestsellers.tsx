@@ -9,7 +9,12 @@ import React from "react";
  * Fetches products from the database and renders them in a menu grid.
  */
 const Bestsellers = async () => {
-  const bestSellers = await getProductsByDb();
+  // Degrade to an empty section during a database outage instead of
+  // failing the whole homepage; the failure itself is not cached.
+  const bestSellers = await getProductsByDb().catch((error) => {
+    console.error("Failed to load bestsellers:", error);
+    return [];
+  });
 
   return (
     <section className="section-gap">

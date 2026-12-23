@@ -19,19 +19,16 @@ export const getMenuCatalogCached = getMenuItemsCached;
  */
 export const getProductsByDb = Cache(
   async () => {
-    try {
-      return await withPrismaRetry(() =>
-        db.product.findMany({
-          include: { sizes: true, extras: true },
-        }),
-      );
-    } catch (error) {
-      // Keep storefront rendering during temporary database outages.
-      console.error("Failed to load products from database:", error);
-      return [] as ProductWithRelations[];
-    }
+    // Let failures throw: returning [] here would cache an empty menu
+    // for the full revalidate window after a transient DB outage.
+    // Callers (e.g. Bestsellers) catch and degrade gracefully.
+    return withPrismaRetry(() =>
+      db.product.findMany({
+        include: { sizes: true, extras: true },
+      }),
+    );
   },
-  ["menu-products"],
+  ["menu-products-v2"],
   {
     revalidate: 3600,
     tags: [MENU_CACHE_TAG],

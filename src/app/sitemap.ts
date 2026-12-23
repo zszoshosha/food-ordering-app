@@ -61,7 +61,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ];
 
-  const products = await getProductsByDb();
+  // A database outage should not take the whole sitemap down.
+  const products = await getProductsByDb().catch(() => []);
 
   const dynamicProductRoutes: MetadataRoute.Sitemap = products
     .filter((product) => product.slug)
