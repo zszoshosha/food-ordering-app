@@ -1,4 +1,5 @@
 import Bestsellers from "./_components/Bestsellers";
+import Categories from "./_components/Categories";
 import Hero from "./_components/Hero";
 import About from "./_components/About";
 import Contact from "./_components/Contact";
@@ -36,7 +37,7 @@ const restaurantJsonLd: RestaurantSchema = {
   "@context": "https://schema.org",
   "@type": "Restaurant",
   name: "Pizza Palace",
-  image: [SITE_URL + "/assets/images/pizza.png"],
+  image: [SITE_URL + "/assets/images/food/hero-margherita.webp"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "123 Main Street",
@@ -100,6 +101,7 @@ export default function Home() {
 
       <main>
         <Hero />
+        <Categories />
         <Bestsellers />
         <About />
         <Contact />

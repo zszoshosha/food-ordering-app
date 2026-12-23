@@ -7,6 +7,7 @@ import { addCartItem } from "@/redux/features/cartSlice";
 import { useAppDispatch } from "@/redux/hooks";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
+import { resolveProductImage } from "@/lib/productImages";
 
 /**
  * One-tap add-to-cart for menu cards: adds the default (smallest/small)
@@ -32,7 +33,7 @@ const QuickAddButton = ({ item }: { item: ProductWithRelations }) => {
         basePrice: item.basePrice,
         name: item.name,
         id: item.id,
-        image: item.image,
+        image: resolveProductImage(item),
       }),
     );
     toast.success(t("addedToCart"));

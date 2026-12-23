@@ -56,7 +56,7 @@ export const metadata: Metadata = {
       "Order authentic Italian pizzas and delicious food online. Fast delivery with fresh quality ingredients.",
     siteName: "Pizza Palace",
     type: "website",
-    images: [{ url: DEFAULT_OG_IMAGE, width: 500, height: 500 }],
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1400, height: 935 }],
   },
   twitter: {
     card: "summary_large_image",

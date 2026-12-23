@@ -6,6 +6,8 @@ import MainHeading from "@/components/main-heading";
 import Link from "@/components/link";
 import { Routes } from "@/constants/enums";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import { ABOUT_IMAGES } from "@/lib/productImages";
 
 /**
  * About section component for the home page.
@@ -40,8 +42,29 @@ const About = () => {
             </div>
           </div>
 
-          {/* Right Stats/Features */}
-          <div className="grid grid-cols-2 gap-6">
+          {/* Right: photos + stats */}
+          <div className="space-y-6">
+            <div className="relative">
+              <div className="relative aspect-4/3 overflow-hidden rounded-3xl shadow-lg ring-1 ring-black/5">
+                <Image
+                  src={ABOUT_IMAGES.interior}
+                  alt={t("headline")}
+                  fill
+                  sizes="(max-width: 768px) 92vw, 45vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="absolute -bottom-6 start-6 hidden aspect-square w-36 overflow-hidden rounded-2xl shadow-xl ring-4 ring-white sm:block">
+                <Image
+                  src={ABOUT_IMAGES.ingredients}
+                  alt={t("statsFresh")}
+                  fill
+                  sizes="144px"
+                  className="object-cover"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-6 pt-4 sm:pt-8">
             <div className="bg-white p-6 rounded-lg shadow-md text-center">
               <div className="text-4xl font-bold text-primary mb-2">5+</div>
               <p className="text-gray-600">{t("statsYears")}</p>
@@ -57,6 +80,7 @@ const About = () => {
             <div className="bg-white p-6 rounded-lg shadow-md text-center">
               <div className="text-4xl font-bold text-primary mb-2">100%</div>
               <p className="text-gray-600">{t("statsFresh")}</p>
+            </div>
             </div>
           </div>
         </div>

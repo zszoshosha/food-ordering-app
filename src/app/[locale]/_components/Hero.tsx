@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Routes } from "@/constants/enums";
 import { ArrowRightCircle, Bike, Flame, ShieldCheck } from "lucide-react";
 import Image from "next/image";
+import { HERO_IMAGE } from "@/lib/productImages";
 
 /**
  * Hero component for the homepage.
@@ -78,20 +79,24 @@ const Hero = () => {
               </ul>
             </div>
 
-            <div className="relative mx-auto aspect-square w-full max-w-md md:max-w-none">
+            <div className="relative mx-auto aspect-4/3 w-full max-w-xl md:aspect-square md:max-w-none">
               <div
                 aria-hidden="true"
                 className="absolute inset-6 rounded-full bg-gradient-to-tr from-primary/25 to-amber-300/30 blur-2xl"
               />
               <Image
-                src="/assets/images/pizza.png"
+                src={HERO_IMAGE}
                 alt={t("title")}
                 fill
                 priority
                 sizes="(max-width: 768px) 90vw, 45vw"
-                className="relative object-contain drop-shadow-2xl"
+                className="relative rounded-[2rem] object-cover shadow-2xl ring-1 ring-black/10"
                 loading="eager"
               />
+              <span className="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-background/90 px-4 py-2 text-sm font-semibold text-primary shadow-lg backdrop-blur">
+                <Flame className="h-4 w-4" aria-hidden="true" />
+                {t("trustFresh")}
+              </span>
             </div>
           </div>
         </div>

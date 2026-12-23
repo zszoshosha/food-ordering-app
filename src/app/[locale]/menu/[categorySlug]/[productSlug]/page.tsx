@@ -10,6 +10,7 @@ import { formatCurrency } from "@/lib/formatters";
 import { buildLocalizedMetadata } from "@/lib/seo";
 import { slugify } from "@/lib/utils";
 import { locales } from "@/i18n/config";
+import { resolveProductImage } from "@/lib/productImages";
 
 const BLUR_DATA_URL =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0nNjQwJyBoZWlnaHQ9JzY0MCcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJz48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9J2cnIHgxPScwJyB4Mj0nMScgeTE9JzAnIHkyPScxJz48c3RvcCBvZmZzZXQ9JzAlJyBzdG9wLWNvbG9yPScjZjNlOGQ3Jy8+PHN0b3Agb2Zmc2V0PScxMDAlJyBzdG9wLWNvbG9yPScjZjFkNWMzJy8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9JzY0MCcgaGVpZ2h0PSc2NDAnIGZpbGw9J3VybCgjZyknLz48L3N2Zz4=";
@@ -91,7 +92,7 @@ export async function generateMetadata({
     description:
       product.description?.trim() || t("productFallbackDescription"),
     siteName: brand,
-    image: product.image,
+    image: resolveProductImage(product),
     imageAlt: product.name,
     absoluteTitle: true,
   });
@@ -121,7 +122,7 @@ export default async function MenuProductPage({
         <article className="mx-auto grid max-w-5xl grid-cols-1 gap-8 rounded-2xl border border-border/60 bg-white/70 p-6 shadow-sm backdrop-blur md:grid-cols-2 md:p-8">
           <div className="relative aspect-square overflow-hidden rounded-xl bg-muted">
             <Image
-              src={product.image}
+              src={resolveProductImage(product)}
               alt={product.name}
               fill
               className="object-cover"

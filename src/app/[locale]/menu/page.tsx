@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { SearchX, X } from "lucide-react";
 import { ProductCategory } from "@prisma/client";
 import MainHeading from "@/components/main-heading";
@@ -12,6 +13,7 @@ import { getTranslations } from "next-intl/server";
 import { formatNumber } from "@/lib/formatters";
 import type { Metadata } from "next";
 import { buildLocalizedMetadata } from "@/lib/seo";
+import { CATEGORY_IMAGES } from "@/lib/productImages";
 
 type MenuPageParams = {
   locale: string;
@@ -38,15 +40,6 @@ const DEFAULT_CATEGORY_IDS = [
   "MEAT",
   "SEAFOOD",
 ] as const;
-
-const CATEGORY_ICONS: Record<string, string> = {
-  ALL: "🍕",
-  CLASSIC: "🍕",
-  SPECIALTY: "⭐",
-  VEGETARIAN: "🥗",
-  MEAT: "🥓",
-  SEAFOOD: "🦐",
-};
 
 // Category labels come from menu.categories.* in the locale files.
 const CATEGORY_LABEL_KEYS: Record<string, string> = {
@@ -251,7 +244,15 @@ export default async function MenuPage({
                     : "border-border bg-white/70 text-foreground hover:-translate-y-0.5 hover:border-primary hover:text-primary"
                 }`}
               >
-                <span className="me-2">{CATEGORY_ICONS[categoryId]}</span>
+                <span className="relative me-2 h-7 w-7 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10">
+                  <Image
+                    src={CATEGORY_IMAGES[categoryId] ?? CATEGORY_IMAGES.ALL}
+                    alt=""
+                    fill
+                    sizes="28px"
+                    className="object-cover"
+                  />
+                </span>
                 {categoryLabel(categoryId)}
               </Link>
             );

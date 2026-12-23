@@ -28,6 +28,7 @@ import { getCartItemQuantity } from "@/lib/cart";
 import { toast } from "sonner";
 import { useLocale, useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
+import { resolveProductImage } from "@/lib/productImages";
 
 /**
  * Renders the add-to-cart trigger and customization dialog for a product.
@@ -90,7 +91,7 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
               basePrice: item.basePrice,
               name: item.name,
               id: item.id,
-              image: item.image,
+              image: resolveProductImage(item),
             }),
           );
         } else {
@@ -128,11 +129,12 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
           <DialogHeader className="items-center text-center">
             <span className="flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary/5 to-amber-100/50 dark:to-amber-950/20">
               <Image
-                src={item.image}
+                src={resolveProductImage(item)}
                 alt={item.name}
-                width={200}
-                height={200}
-                className="max-h-full w-auto object-contain p-3"
+                width={640}
+                height={360}
+                sizes="(max-width: 640px) 90vw, 400px"
+                className="h-full w-full object-cover"
               />
             </span>
             <DialogTitle className="pt-2 text-xl">{item.name}</DialogTitle>

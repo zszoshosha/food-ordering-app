@@ -11,7 +11,7 @@ export const SITE_URL = (
   "https://food-ordering-app-one-phi.vercel.app"
 ).replace(/\/$/, "");
 
-export const DEFAULT_OG_IMAGE = "/assets/images/pizza.png";
+export const DEFAULT_OG_IMAGE = "/assets/images/food/hero-margherita.webp";
 
 const OG_LOCALES: Record<string, string> = {
   ar: "ar_EG",
@@ -75,7 +75,7 @@ export function buildLocalizedMetadata({
           url: image,
           // Dimensions are only known for the bundled default image.
           ...(image === DEFAULT_OG_IMAGE
-            ? { width: 500, height: 500 }
+            ? { width: 1400, height: 935 }
             : {}),
           alt: imageAlt ?? title,
         },
