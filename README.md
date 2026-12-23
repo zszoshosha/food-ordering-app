@@ -52,6 +52,24 @@ npx prisma migrate dev
 npm run dev
 ```
 
+## 🌐 Internationalisation notes
+
+Two translation systems coexist on purpose — do not merge them without
+migrating the typed server code first:
+
+- **`src/i18n/locales/{ar,en}.json`** — next-intl UI messages, loaded by
+  `src/i18n/request.ts` and consumed with `useTranslations` /
+  `getTranslations` in components.
+- **`src/dictionaries/{ar,en}.json`** — server-only typed dictionary
+  (shape defined by `src/types/translations.ts`), loaded via
+  `src/lib/translation.ts` (`getTrans`) for form fields, auth and admin
+  server code. It is a different shape from the next-intl messages, so
+  the two are kept separate.
+
+All pages live under `src/app/[locale]/`; the middleware
+(`localePrefix: "always"`, default locale `ar`) redirects unprefixed
+paths such as `/` and `/menu` to their localized equivalents.
+
 ## 👤 Author
 
 **Abd Elaziz Magdy** — Frontend Developer (React & Next.js), Jeddah, Saudi Arabia

@@ -1,7 +1,7 @@
 "use client";
 
-import CartItems from "@/app/cart/_components/CartItems";
-import CheckOut from "@/app/cart/_components/CheckOut";
+import CartItems from "./CartItems";
+import CheckOut from "./CheckOut";
 import { useTranslations } from "next-intl";
 import CheckoutSteps from "@/components/checkout/CheckoutSteps";
 
