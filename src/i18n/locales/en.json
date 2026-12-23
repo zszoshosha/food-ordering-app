@@ -17,7 +17,10 @@
     "subtitle": "Authentic Italian Pizza Delivered to Your Door",
     "description": "Experience the taste of Italy with our handcrafted pizzas made from the finest ingredients. Fast delivery, hot and fresh!",
     "orderNow": "Order Now",
-    "viewMenu": "View Menu"
+    "viewMenu": "View Menu",
+    "trustDelivery": "Fast delivery",
+    "trustPayment": "Secure checkout",
+    "trustFresh": "Hot & fresh, made to order"
   },
   "about": {
     "title": "About Us",
@@ -63,7 +66,9 @@
       "nameDesc": "Name (Z-A)",
       "priceAsc": "Price (Low to High)",
       "priceDesc": "Price (High to Low)"
-    }
+    },
+    "from": "From",
+    "customize": "Customize"
   },
   "cart": {
     "title": "Your Cart",
@@ -177,6 +182,10 @@
     "newsletterText": "Subscribe to get special offers and updates",
     "emailPlaceholder": "Enter your email",
     "subscribe": "Subscribe",
-    "rights": "All rights reserved."
+    "rights": "All rights reserved.",
+    "support": "Support",
+    "contact": "Contact",
+    "trackOrder": "My Orders",
+    "cart": "Cart"
   }
 }

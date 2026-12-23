@@ -1,14 +1,18 @@
 import { formatCurrency } from "@/lib/formatters";
 import Image from "next/image";
 import AddToCartButton from "./AddToCartButton";
+import QuickAddButton from "./QuickAddButton";
 import { ProductWithRelations } from "@/types/Product";
+import { useTranslations } from "next-intl";
 
 /**
  * Displays a single product card in the menu grid.
- * Includes product image, starting price, description, and add-to-cart action.
+ * Image, name, starting price, short description, one-tap quick add,
+ * and a customize action (size/extras dialog).
  * @param {ProductWithRelations} item - Product to render.
  */
 const MenuItem = ({ item }: { item: ProductWithRelations }) => {
+  const t = useTranslations("menu");
   const basePrice = Number(item.basePrice || 0);
   const minSizePrice = item.sizes.length
     ? Math.min(...item.sizes.map((size) => Number(size.price || 0)))
@@ -16,25 +20,32 @@ const MenuItem = ({ item }: { item: ProductWithRelations }) => {
   const startingPrice = basePrice + minSizePrice;
 
   return (
-    <li className="bg-card border border-border rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow">
-      <div className="relative w-full h-56 mx-auto mb-4 border border-border rounded-lg overflow-hidden">
+    <li className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <div className="relative aspect-4/3 w-full overflow-hidden bg-gradient-to-br from-primary/5 to-amber-100/50 dark:to-amber-950/20">
         <Image
           src={item.image}
-          alt={item.description}
+          alt={item.name}
           fill
-          className="object-contain"
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
         />
+        <span className="absolute start-3 top-3 rounded-full bg-background/90 px-3 py-1 text-sm font-bold text-primary shadow-sm backdrop-blur">
+          {t("from")} {formatCurrency(startingPrice)}
+        </span>
       </div>
-      <div className="flex items-center justify-between mb-4">
-        <h4 className="font-semibold text-xl">{item.name}</h4>
-        <strong className="text-accent">
-          From {formatCurrency(startingPrice)}
-        </strong>
+
+      <div className="flex flex-1 flex-col p-5">
+        <h4 className="line-clamp-1 font-display text-xl font-semibold">
+          {item.name}
+        </h4>
+        <p className="mb-5 mt-2 line-clamp-2 flex-1 text-sm text-muted-foreground">
+          {item.description}
+        </p>
+        <div className="flex items-center gap-2">
+          <QuickAddButton item={item} />
+          <AddToCartButton item={item} />
+        </div>
       </div>
-      <p className="text-muted-foreground text-sm line-clamp-3 mb-4">
-        {item.description}
-      </p>
-      <AddToCartButton item={item} />
     </li>
   );
 };

@@ -26,6 +26,8 @@ import {
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { getCartItemQuantity } from "@/lib/cart";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
+import { SlidersHorizontal } from "lucide-react";
 
 /**
  * Renders the add-to-cart trigger and customization dialog for a product.
@@ -33,6 +35,7 @@ import { toast } from "sonner";
  * @param {Object} item - Product data with sizes and extras.
  */
 const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
+  const t = useTranslations("menu");
   const cart = useAppSelector(selectCartItems);
   const extra = cart.find((cartItem) => cartItem.id === item.id)?.extras || [];
   const [selectedExtra, setSelectedExtra] = useState<Extra[]>(extra);
@@ -112,9 +115,12 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
           <Button
             type="button"
             size="lg"
-            className=" mt-4 text-white rounded-full px-8!"
+            variant="outline"
+            className="rounded-full px-5"
+            aria-label={`${t("customize")}: ${item.name}`}
           >
-            add to cart
+            <SlidersHorizontal className="h-4 w-4" />
+            {t("customize")}
           </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-106.25 max-h-[80vh] overflow-y-auto">

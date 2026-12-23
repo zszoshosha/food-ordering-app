@@ -12,12 +12,12 @@ const Bestsellers = async () => {
   const bestSellers = await getProductsByDb();
 
   return (
-    <section>
+    <section className="section-gap">
       <div className="container">
-        <div className="text-center mb-4">
+        <div className="text-center mb-10">
           <BestsellersTitle />
         </div>
-        <Menu items={bestSellers} />
+        <Menu items={bestSellers.slice(0, 6)} />
       </div>
     </section>
   );
@@ -25,7 +25,7 @@ const Bestsellers = async () => {
 
 function BestsellersTitle() {
   const t = useTranslations("bestsellers");
-  return <MainHeading title={t("title")} subTitle={"checkout"} />;
+  return <MainHeading title={t("title")} subTitle={t("subtitle")} />;
 }
 
 export default Bestsellers;

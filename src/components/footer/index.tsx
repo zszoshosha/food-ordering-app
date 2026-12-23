@@ -1,140 +1,108 @@
 import React from "react";
 import Link from "../link";
-import { Routes } from "@/constants/enums";
+import { Routes, Pages } from "@/constants/enums";
+import { useTranslations } from "next-intl";
+import { Clock, Mail, MapPin, Phone, Pizza } from "lucide-react";
 
 /**
  * Footer component for the application.
- * Displays links, company info, and copyright information.
+ * Localized quick/support links (working routes only) and contact info.
  */
 const Footer = () => {
+  const t = useTranslations();
   const currentYear = new Date().getFullYear();
 
+  const quickLinks = [
+    { href: Routes.ROOT, label: t("common.home") },
+    { href: `/${Routes.MENU}`, label: t("common.menu") },
+    { href: `/${Routes.ABOUT}`, label: t("common.about") },
+    { href: `/${Routes.CONTACT}`, label: t("common.contact") },
+  ];
+
+  const supportLinks = [
+    { href: `/${Routes.CART}`, label: t("footer.cart") },
+    { href: `/${Pages.ORDERS}`, label: t("footer.trackOrder") },
+    { href: `/${Routes.CONTACT}`, label: t("common.contact") },
+  ];
+
+  const contactItems = [
+    { icon: Phone, value: "+1 (555) 123-4567", dir: "ltr" as const },
+    { icon: Mail, value: "info@pizzapalace.com", dir: "ltr" as const },
+    { icon: MapPin, value: "123 Main Street, Food City", dir: undefined },
+    { icon: Clock, value: "11:00 AM - 11:00 PM", dir: "ltr" as const },
+  ];
+
   return (
-    <footer className="bg-slate-900 text-slate-300 mt-16 border-t border-slate-800">
+    <footer className="mt-16 border-t border-slate-800 bg-slate-900 text-slate-300">
       <div className="container py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div className="mb-8 grid grid-cols-1 gap-8 md:grid-cols-4">
           <div>
-            <h3 className="text-white text-2xl font-display font-semibold mb-4">
-              🍕 Pizza Palace
+            <h3 className="mb-4 flex items-center gap-2 font-display text-2xl font-semibold text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
+                <Pizza className="h-5 w-5" />
+              </span>
+              Pizza Palace
             </h3>
-            <p className="text-sm text-slate-400">
-              Delivering delicious pizzas and quality food to your doorstep
-              since 2020.
+            <p className="text-sm leading-relaxed text-slate-400">
+              {t("footer.description")}
             </p>
           </div>
 
-          <div>
-            <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link
-                  href={Routes.ROOT}
-                  className="hover:text-primary transition-colors"
-                >
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={`/${Routes.MENU}`}
-                  className="hover:text-primary transition-colors"
-                >
-                  Menu
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={`/${Routes.ABOUT}`}
-                  className="hover:text-primary transition-colors"
-                >
-                  About Us
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href={`/${Routes.CONTACT}`}
-                  className="hover:text-primary transition-colors"
-                >
-                  Contact
-                </Link>
-              </li>
+          <nav aria-label={t("footer.quickLinks")}>
+            <h4 className="mb-4 font-semibold text-white">
+              {t("footer.quickLinks")}
+            </h4>
+            <ul className="space-y-2.5 text-sm">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="transition-colors hover:text-primary"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
-          </div>
+          </nav>
+
+          <nav aria-label={t("footer.support")}>
+            <h4 className="mb-4 font-semibold text-white">
+              {t("footer.support")}
+            </h4>
+            <ul className="space-y-2.5 text-sm">
+              {supportLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="transition-colors hover:text-primary"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
           <div>
-            <h4 className="text-white font-semibold mb-4">Support</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="#" className="hover:text-primary transition-colors">
-                  FAQs
-                </Link>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-primary transition-colors">
-                  Track Order
-                </Link>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-primary transition-colors">
-                  Feedback
-                </Link>
-              </li>
-              <li>
-                <Link href="#" className="hover:text-primary transition-colors">
-                  Privacy Policy
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-white font-semibold mb-4">Contact</h4>
-            <ul className="space-y-2 text-sm">
-              <li className="flex items-start">
-                <span className="mr-2">📞</span>
-                <span>+1 (555) 123-4567</span>
-              </li>
-              <li className="flex items-start">
-                <span className="mr-2">📧</span>
-                <span>info@pizzapalace.com</span>
-              </li>
-              <li className="flex items-start">
-                <span className="mr-2">📍</span>
-                <span>123 Main Street, Food City</span>
-              </li>
-              <li className="flex items-start">
-                <span className="mr-2">🕐</span>
-                <span>11:00 AM - 11:00 PM</span>
-              </li>
+            <h4 className="mb-4 font-semibold text-white">
+              {t("footer.contact")}
+            </h4>
+            <ul className="space-y-2.5 text-sm">
+              {contactItems.map(({ icon: Icon, value, dir }) => (
+                <li key={value} className="flex items-center gap-2.5">
+                  <Icon className="h-4 w-4 shrink-0 text-primary" />
+                  <span dir={dir}>{value}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
 
-        <div className="border-t border-slate-800 pt-8">
-          <div className="flex justify-center gap-6 mb-6">
-            <a
-              href="#"
-              className="text-slate-400 hover:text-primary transition-colors"
-            >
-              Facebook
-            </a>
-            <a
-              href="#"
-              className="text-slate-400 hover:text-primary transition-colors"
-            >
-              Twitter
-            </a>
-            <a
-              href="#"
-              className="text-slate-400 hover:text-primary transition-colors"
-            >
-              Instagram
-            </a>
-          </div>
-
-          <div className="text-center text-sm text-slate-500">
-            <p>&copy; {currentYear} Pizza Palace. All rights reserved.</p>
-          </div>
+        <div className="border-t border-slate-800 pt-6 text-center text-sm text-slate-500">
+          <p>
+            &copy; {currentYear} Pizza Palace. {t("footer.rights")}
+          </p>
         </div>
       </div>
     </footer>
