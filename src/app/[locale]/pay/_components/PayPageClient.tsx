@@ -7,8 +7,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { clearCart, selectCartItems } from "@/redux/features/cartSlice";
-import { getTotal } from "@/lib/cart";
-import { formatCurrency } from "@/lib/formatters";
+import { getCartItemTotal, getTotal } from "@/lib/cart";
+import { formatCurrency, formatNumber } from "@/lib/formatters";
+import CheckoutSteps from "@/components/checkout/CheckoutSteps";
 import { ActionResponse } from "@/types/action-response";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -182,6 +183,8 @@ const PayPageClient = ({ locale }: { locale: string }) => {
   return (
     <div className="container mx-auto px-4 py-10">
       <div className="max-w-2xl mx-auto grid gap-6">
+        {/* Details are collected here; payment runs when the order is placed. */}
+        <CheckoutSteps currentStep={2} />
         <div className="bg-white rounded-lg shadow-md p-6">
           <h1 className="text-2xl font-bold mb-1">{t("title")}</h1>
           <p className="text-muted-foreground mb-6">{t("personalInfo")}</p>
@@ -274,6 +277,24 @@ const PayPageClient = ({ locale }: { locale: string }) => {
             <p className="text-gray-600">{tCart("empty")}</p>
           ) : (
             <div className="space-y-3">
+              <ul className="space-y-2 border-b pb-3 text-sm">
+                {items.map((item, index) => (
+                  <li
+                    key={`${item.id}-${index}`}
+                    className="flex items-center justify-between gap-3"
+                  >
+                    <span className="text-gray-700">
+                      {item.name}{" "}
+                      <span className="text-muted-foreground">
+                        × {formatNumber(item.quantity ?? 1, locale)}
+                      </span>
+                    </span>
+                    <span className="font-medium">
+                      {formatCurrency(getCartItemTotal(item), locale)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">{tCart("subtotal")}</span>
                 <span className="font-medium">
@@ -284,6 +305,12 @@ const PayPageClient = ({ locale }: { locale: string }) => {
                 <span className="text-gray-600">{tCart("tax")} (10%)</span>
                 <span className="font-medium">
                   {formatCurrency(tax, locale)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600">{tCart("delivery")}</span>
+                <span className="font-semibold text-green-600">
+                  {tCart("free")}
                 </span>
               </div>
               <div className="border-t pt-3 flex items-center justify-between">

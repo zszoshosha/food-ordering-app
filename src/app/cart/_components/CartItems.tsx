@@ -13,8 +13,13 @@ import {
   addCartItem,
 } from "@/redux/features/cartSlice";
 import Image from "next/image";
-import { Trash2, Minus, Plus } from "lucide-react";
-import { getCartItemTotal } from "@/lib/cart";
+import { ShoppingCart, Trash2, Minus, Plus } from "lucide-react";
+import Link from "next/link";
+import {
+  getCartItemTotal,
+  getCartItemUnitPrice,
+  getCartQuantity,
+} from "@/lib/cart";
 import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -51,8 +56,17 @@ const CartItems = () => {
   // Show empty state if no items in cart
   if (items.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-8 text-center">
-        <p className="text-gray-500 text-lg">{t("empty")}</p>
+      <div className="bg-white rounded-lg shadow-md p-10 text-center">
+        <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <ShoppingCart className="h-7 w-7" aria-hidden="true" />
+        </span>
+        <p className="text-gray-500 text-lg mb-5">{t("empty")}</p>
+        <Link
+          href={`/${locale}/menu`}
+          className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        >
+          {t("browseMenu")}
+        </Link>
       </div>
     );
   }
@@ -61,7 +75,7 @@ const CartItems = () => {
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
       <h2 className="text-2xl font-bold mb-6">
-        {t("itemsCount", { count: items.length })}
+        {t("itemsCount", { count: getCartQuantity(items) })}
       </h2>
       <div className="space-y-4">
         {items.map((item, index) => (
@@ -116,24 +130,37 @@ const CartItems = () => {
               )}
 
               {/* Quantity Controls */}
-              <div className="flex items-center gap-3 mt-3">
-                <button
-                  onClick={() => handleDecreaseQuantity(item.id)}
-                  className="p-1 rounded-full hover:bg-gray-100 transition"
-                  aria-label={tMenu("decreaseQuantity")}
-                >
-                  <Minus className="w-4 h-4" />
-                </button>
-                <span className="font-semibold w-8 text-center">
-                  {formatNumber(item.quantity || 1, locale)}
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 p-1">
+                  <button
+                    type="button"
+                    onClick={() => handleDecreaseQuantity(item.id)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-background shadow-sm transition hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    aria-label={`${tMenu("decreaseQuantity")}: ${item.name}`}
+                  >
+                    <Minus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <span
+                    aria-live="polite"
+                    aria-label={`${t("quantity")}: ${formatNumber(item.quantity || 1, locale)}`}
+                    className="min-w-8 text-center font-semibold"
+                  >
+                    {formatNumber(item.quantity || 1, locale)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleIncreaseQuantity(item)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-background shadow-sm transition hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    aria-label={`${tMenu("increaseQuantity")}: ${item.name}`}
+                  >
+                    <Plus className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+                <span className="text-sm text-muted-foreground">
+                  {t("each", {
+                    price: formatCurrency(getCartItemUnitPrice(item), locale),
+                  })}
                 </span>
-                <button
-                  onClick={() => handleIncreaseQuantity(item)}
-                  className="p-1 rounded-full hover:bg-gray-100 transition"
-                  aria-label={tMenu("increaseQuantity")}
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
               </div>
             </div>
 
@@ -141,8 +168,9 @@ const CartItems = () => {
             <div className="flex flex-col items-end justify-between">
               <button
                 onClick={() => handleRemoveItem(item.id)}
-                className="text-red-500 hover:text-red-700 transition"
-                aria-label={t("removeItem")}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full text-red-500 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300"
+                aria-label={`${t("removeItem")}: ${item.name}`}
+                title={t("removeItem")}
               >
                 <Trash2 className="w-5 h-5" />
               </button>

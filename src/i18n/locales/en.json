@@ -101,6 +101,7 @@
     "searchAria": "Search menu items",
     "sortAria": "Sort menu items",
     "sort": {
+      "default": "Featured",
       "nameAsc": "Name (A-Z)",
       "nameDesc": "Name (Z-A)",
       "priceAsc": "Price (Low to High)",
@@ -138,7 +139,13 @@
       "BACON": "Bacon",
       "MUSHROOMS": "Mushrooms",
       "PEPPERS": "Peppers"
-    }
+    },
+    "clearSearch": "Clear search",
+    "clearCategory": "Clear category filter",
+    "activeFilters": "Active filters",
+    "searching": "Searching…",
+    "noExtras": "No extras available for this item.",
+    "extrasCount": "{count, plural, =1 {1 extra available} other {# extras available}}"
   },
   "cart": {
     "title": "Your Cart",
@@ -159,7 +166,11 @@
     "extras": "Extras",
     "orderSummary": "Order Summary",
     "shipping": "Shipping",
-    "removeItem": "Remove item"
+    "removeItem": "Remove item",
+    "free": "Free",
+    "each": "{price} each",
+    "browseMenu": "Browse the menu",
+    "summaryItems": "{count, plural, =1 {1 item} other {# items}}"
   },
   "checkout": {
     "title": "Checkout",
@@ -186,7 +197,16 @@
     "preparingPayment": "Preparing payment...",
     "confirmingPayment": "Confirming payment...",
     "notes": "Delivery notes",
-    "notesPlaceholder": "Any notes for the delivery driver? (optional)"
+    "notesPlaceholder": "Any notes for the delivery driver? (optional)",
+    "stepsLabel": "Checkout steps",
+    "stepCompleted": "completed",
+    "stepCurrent": "current step",
+    "steps": {
+      "cart": "Cart",
+      "details": "Details",
+      "payment": "Payment",
+      "confirmation": "Confirmation"
+    }
   },
   "contact": {
     "title": "Contact Us",
@@ -411,6 +431,14 @@
       "outForDelivery": "Out for Delivery",
       "delivered": "Delivered",
       "cancelled": "Cancelled"
+    },
+    "currentStatus": "Current status",
+    "statusDescription": {
+      "pending": "We received your order and are waiting to confirm it.",
+      "confirmed": "Your order is confirmed and will be prepared soon.",
+      "preparing": "Your food is being prepared fresh in the kitchen.",
+      "outForDelivery": "Your order is on its way to you.",
+      "delivered": "Your order has been delivered. Enjoy your meal!"
     }
   },
   "errors": {

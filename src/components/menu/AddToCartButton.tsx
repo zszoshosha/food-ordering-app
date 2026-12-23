@@ -13,7 +13,7 @@ import {
 import { DialogTitle } from "@radix-ui/react-dialog";
 import { Label } from "../ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ProductWithRelations } from "@/types/Product";
 import { Size, Extra, ProductSize } from "@prisma/client";
@@ -124,20 +124,39 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
             {t("customize")}
           </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-106.25 max-h-[80vh] overflow-y-auto">
-          <DialogHeader className="flex items-center">
-            <Image
-              src={item.image}
-              alt={item.description}
-              width={200}
-              height={200}
-            />
-            <DialogTitle>{item.name}</DialogTitle>
-            <DialogDescription>{item.description}</DialogDescription>
+        <DialogContent className="sm:max-w-106.25 max-h-[85vh] overflow-y-auto">
+          <DialogHeader className="items-center text-center">
+            <span className="flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-primary/5 to-amber-100/50 dark:to-amber-950/20">
+              <Image
+                src={item.image}
+                alt={item.name}
+                width={200}
+                height={200}
+                className="max-h-full w-auto object-contain p-3"
+              />
+            </span>
+            <DialogTitle className="pt-2 text-xl">{item.name}</DialogTitle>
+            <DialogDescription className="leading-6">
+              {item.description}
+            </DialogDescription>
+            <p className="text-sm font-bold text-primary">
+              {t("from")}{" "}
+              {formatCurrency(
+                Number(item.basePrice || 0) +
+                  (item.sizes.length
+                    ? Math.min(
+                        ...item.sizes.map((size: Size) => Number(size.price || 0)),
+                      )
+                    : 0),
+                locale,
+              )}
+            </p>
           </DialogHeader>
-          <div className="space-y-10">
-            <div className="space-y-4 text-center">
-              <Label htmlFor="pick-size">{t("pickSize")}</Label>
+          <div className="space-y-7">
+            <div className="space-y-3">
+              <h3 id={`${item.id}-pick-size`} className="text-sm font-semibold">
+                {t("pickSize")}
+              </h3>
               {item.sizes.length > 0 ? (
                 <PickSize
                   sizes={item.sizes}
@@ -149,16 +168,25 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
                 <p className="text-sm text-muted-foreground">{t("noSizes")}</p>
               )}
             </div>
-            <div className="space-y-4 text-center">
-              <Label htmlFor="add-extras">{t("anyExtras")}</Label>
-              <Extras
-                extras={item.extras}
-                selectedExtra={selectedExtra}
-                setSelectedExtra={setSelectedExtra}
-              />
+            <div className="space-y-3">
+              <h3 id={`${item.id}-add-extras`} className="text-sm font-semibold">
+                {t("anyExtras")}
+              </h3>
+              {item.extras.length > 0 ? (
+                <Extras
+                  extras={item.extras}
+                  itemId={item.id}
+                  selectedExtra={selectedExtra}
+                  setSelectedExtra={setSelectedExtra}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  {t("noExtras")}
+                </p>
+              )}
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="sticky -bottom-6 -mx-6 border-t border-border bg-background px-6 py-4">
             {displayedQuantity === 0 ? (
               <Button
                 type="submit"
@@ -206,7 +234,8 @@ function PickSize({
   const locale = useLocale();
   return (
     <RadioGroup
-      aria-labelledby="pick-size"
+      aria-labelledby={`${item.id}-pick-size`}
+      className="space-y-2"
       value={selectedSize?.id || ""}
       onValueChange={(value: string) => {
         const next = sizes.find((s) => s.id === value);
@@ -215,18 +244,35 @@ function PickSize({
         }
       }}
     >
-      {sizes.map((size: Size) => (
-        <div
-          key={size.id}
-          className="flex items-center gap-2 border border-border rounded-lg p-4 bg-card hover:bg-accent transition-colors"
-        >
-          <RadioGroupItem value={size.id} id={size.id} />
-          <Label htmlFor={size.id}>
-            {t.has(`sizes.${size.name}`) ? t(`sizes.${size.name}`) : size.name}{" "}
-            {formatCurrency(size.price + item.basePrice, locale)}
-          </Label>
-        </div>
-      ))}
+      {sizes.map((size: Size) => {
+        const inputId = `${item.id}-size-${size.id}`;
+        const isSelected = selectedSize?.id === size.id;
+        return (
+          <div
+            key={size.id}
+            className={`flex items-center gap-3 rounded-xl border p-4 transition-colors ${
+              isSelected
+                ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                : "border-border bg-card hover:border-primary/50 hover:bg-accent"
+            }`}
+          >
+            <RadioGroupItem value={size.id} id={inputId} />
+            <Label
+              htmlFor={inputId}
+              className="flex flex-1 cursor-pointer items-center justify-between gap-3"
+            >
+              <span className="font-medium">
+                {t.has(`sizes.${size.name}`)
+                  ? t(`sizes.${size.name}`)
+                  : size.name}
+              </span>
+              <span className="font-semibold text-primary">
+                {formatCurrency(size.price + item.basePrice, locale)}
+              </span>
+            </Label>
+          </div>
+        );
+      })}
     </RadioGroup>
   );
 }
@@ -239,42 +285,64 @@ function PickSize({
  */
 function Extras({
   extras,
+  itemId,
   selectedExtra,
   setSelectedExtra,
 }: {
   extras: Extra[];
+  itemId: string;
   selectedExtra: Extra[];
   setSelectedExtra: React.Dispatch<React.SetStateAction<Extra[]>>;
 }) {
   const t = useTranslations("menu");
   const locale = useLocale();
-  return extras.map((extra: Extra) => (
-    <div
-      key={extra.id}
-      className="flex items-center gap-2 border border-border rounded-lg p-4 bg-card hover:bg-accent transition-colors"
-    >
-      <Checkbox
-        id={extra.id}
-        checked={selectedExtra.some((e) => e.id === extra.id)}
-        onCheckedChange={(checked) => {
-          const isChecked = Boolean(checked);
-          if (isChecked) {
-            setSelectedExtra([...selectedExtra, extra]);
-            return;
-          }
+  return (
+    <div className="space-y-2" role="group" aria-labelledby={`${itemId}-add-extras`}>
+      {extras.map((extra: Extra) => {
+        const inputId = `${itemId}-extra-${extra.id}`;
+        const isSelected = selectedExtra.some((e) => e.id === extra.id);
+        return (
+          <div
+            key={extra.id}
+            className={`flex items-center gap-3 rounded-xl border p-4 transition-colors ${
+              isSelected
+                ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                : "border-border bg-card hover:border-primary/50 hover:bg-accent"
+            }`}
+          >
+            <Checkbox
+              id={inputId}
+              checked={isSelected}
+              onCheckedChange={(checked) => {
+                const isChecked = Boolean(checked);
+                if (isChecked) {
+                  setSelectedExtra([...selectedExtra, extra]);
+                  return;
+                }
 
-          setSelectedExtra(selectedExtra.filter((e) => e.id !== extra.id));
-        }}
-      />
-      <Label
-        htmlFor={extra.id}
-        className="text-sm text-accent font-medium leading-none peer-disabled:cursor-none"
-      >
-        {t.has(`extras.${extra.name}`) ? t(`extras.${extra.name}`) : extra.name}{" "}
-        {formatCurrency(Number(extra.price || 0), locale)}
-      </Label>
+                setSelectedExtra(
+                  selectedExtra.filter((e) => e.id !== extra.id),
+                );
+              }}
+            />
+            <Label
+              htmlFor={inputId}
+              className="flex flex-1 cursor-pointer items-center justify-between gap-3 text-sm font-medium leading-none"
+            >
+              <span>
+                {t.has(`extras.${extra.name}`)
+                  ? t(`extras.${extra.name}`)
+                  : extra.name}
+              </span>
+              <span className="font-semibold text-primary">
+                +{formatCurrency(Number(extra.price || 0), locale)}
+              </span>
+            </Label>
+          </div>
+        );
+      })}
     </div>
-  ));
+  );
 }
 
 /**
@@ -311,8 +379,11 @@ const ChooseQuantity = ({
         >
           -
         </Button>
-        <span className="min-w-6 text-center font-semibold">
-          {itemQuantity}
+        <span
+          aria-live="polite"
+          className="min-w-6 text-center font-semibold"
+        >
+          {formatNumber(itemQuantity, locale)}
         </span>
         <Button
           type="button"

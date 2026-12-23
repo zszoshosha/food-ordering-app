@@ -101,6 +101,7 @@
     "searchAria": "البحث في عناصر القائمة",
     "sortAria": "ترتيب عناصر القائمة",
     "sort": {
+      "default": "المميزة أولاً",
       "nameAsc": "الاسم (أ-ي)",
       "nameDesc": "الاسم (ي-أ)",
       "priceAsc": "السعر (من الأقل للأعلى)",
@@ -138,7 +139,13 @@
       "BACON": "لحم مقدد",
       "MUSHROOMS": "فطر",
       "PEPPERS": "فلفل"
-    }
+    },
+    "clearSearch": "مسح البحث",
+    "clearCategory": "إلغاء فلتر الفئة",
+    "activeFilters": "الفلاتر المفعّلة",
+    "searching": "جارٍ البحث…",
+    "noExtras": "لا توجد إضافات متاحة لهذا الصنف.",
+    "extrasCount": "{count, plural, =1 {إضافة واحدة متاحة} =2 {إضافتان متاحتان} few {# إضافات متاحة} other {# إضافة متاحة}}"
   },
   "cart": {
     "title": "سلة التسوق",
@@ -159,7 +166,11 @@
     "extras": "الإضافات",
     "orderSummary": "ملخص الطلب",
     "shipping": "الشحن",
-    "removeItem": "إزالة الصنف"
+    "removeItem": "إزالة الصنف",
+    "free": "مجاني",
+    "each": "{price} للصنف الواحد",
+    "browseMenu": "تصفّح القائمة",
+    "summaryItems": "{count, plural, =1 {صنف واحد} =2 {صنفان} few {# أصناف} other {# صنف}}"
   },
   "checkout": {
     "title": "إتمام الطلب",
@@ -186,7 +197,16 @@
     "preparingPayment": "جارٍ تجهيز الدفع...",
     "confirmingPayment": "جارٍ تأكيد الدفع...",
     "notes": "ملاحظات التوصيل",
-    "notesPlaceholder": "أي ملاحظات لمندوب التوصيل؟ (اختياري)"
+    "notesPlaceholder": "أي ملاحظات لمندوب التوصيل؟ (اختياري)",
+    "stepsLabel": "خطوات إتمام الطلب",
+    "stepCompleted": "اكتملت",
+    "stepCurrent": "الخطوة الحالية",
+    "steps": {
+      "cart": "السلة",
+      "details": "البيانات",
+      "payment": "الدفع",
+      "confirmation": "التأكيد"
+    }
   },
   "contact": {
     "title": "اتصل بنا",
@@ -411,6 +431,14 @@
       "outForDelivery": "في الطريق إليك",
       "delivered": "تم التسليم",
       "cancelled": "ملغي"
+    },
+    "currentStatus": "الحالة الحالية",
+    "statusDescription": {
+      "pending": "استلمنا طلبك وننتظر تأكيده.",
+      "confirmed": "تم تأكيد طلبك وسيبدأ تحضيره قريباً.",
+      "preparing": "يُحضَّر طعامك الآن طازجاً في المطبخ.",
+      "outForDelivery": "طلبك في الطريق إليك.",
+      "delivered": "تم تسليم طلبك. بالهناء والشفاء!"
     }
   },
   "errors": {

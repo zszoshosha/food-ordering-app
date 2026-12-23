@@ -19,6 +19,7 @@ const MenuItem = ({ item }: { item: ProductWithRelations }) => {
     ? Math.min(...item.sizes.map((size) => Number(size.price || 0)))
     : 0;
   const startingPrice = basePrice + minSizePrice;
+  const categoryKey = `categories.${String(item.category).toLowerCase()}`;
 
   return (
     <li className="group flex flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
@@ -33,14 +34,24 @@ const MenuItem = ({ item }: { item: ProductWithRelations }) => {
         <span className="absolute start-3 top-3 rounded-full bg-background/90 px-3 py-1 text-sm font-bold text-primary shadow-sm backdrop-blur">
           {t("from")} {formatCurrency(startingPrice, locale)}
         </span>
+        {t.has(categoryKey) ? (
+          <span className="absolute end-3 top-3 rounded-full bg-foreground/70 px-3 py-1 text-xs font-medium text-background shadow-sm backdrop-blur">
+            {t(categoryKey)}
+          </span>
+        ) : null}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
         <h4 className="line-clamp-1 font-display text-xl font-semibold">
           {item.name}
         </h4>
-        <p className="mb-5 mt-2 line-clamp-2 flex-1 text-sm text-muted-foreground">
+        <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">
           {item.description}
+        </p>
+        <p className="mb-5 mt-2 flex-1 text-xs font-medium text-muted-foreground">
+          {item.extras.length > 0
+            ? t("extrasCount", { count: item.extras.length })
+            : "\u00a0"}
         </p>
         <div className="flex items-center gap-2">
           <QuickAddButton item={item} />

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useAppSelector } from "@/redux/hooks";
 import { selectCartItems } from "@/redux/features/cartSlice";
 import { Button } from "@/components/ui/button";
-import { getTotal } from "@/lib/cart";
-import { formatCurrency } from "@/lib/formatters";
+import { getCartQuantity, getTotal } from "@/lib/cart";
+import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { useLocale, useTranslations } from "next-intl";
 
 /**
@@ -19,10 +19,14 @@ const CheckOut = () => {
   const tax = subtotal * 0.1;
   const shipping = items.length > 0 ? 0 : 0;
   const total = subtotal + tax + shipping;
+  const itemCount = getCartQuantity(items);
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6 sticky top-4">
-      <h2 className="text-xl font-semibold mb-4">{t("orderSummary")}</h2>
+      <h2 className="text-xl font-semibold mb-1">{t("orderSummary")}</h2>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {t("summaryItems", { count: formatNumber(itemCount, locale) })}
+      </p>
       <div className="grid grid-cols-2 gap-3 mb-4">
         <span className="text-gray-600">{t("subtotal")}:</span>
         <span className="text-end font-medium">
@@ -34,9 +38,13 @@ const CheckOut = () => {
           {formatCurrency(tax, locale)}
         </span>
 
-        <span className="text-gray-600">{t("shipping")}:</span>
+        <span className="text-gray-600">{t("delivery")}:</span>
         <span className="text-end font-medium">
-          {formatCurrency(shipping, locale)}
+          {shipping === 0 ? (
+            <span className="font-semibold text-green-600">{t("free")}</span>
+          ) : (
+            formatCurrency(shipping, locale)
+          )}
         </span>
 
         <div className="col-span-2 border-t pt-3 mt-2">
@@ -49,14 +57,15 @@ const CheckOut = () => {
         </div>
       </div>
 
-      <Button
-        className="w-full mb-3"
-        size="lg"
-        disabled={items.length === 0}
-        asChild
-      >
-        <Link href={`/${locale}/pay`}>{t("checkout")}</Link>
-      </Button>
+      {items.length === 0 ? (
+        <Button className="w-full mb-3" size="lg" disabled>
+          {t("checkout")}
+        </Button>
+      ) : (
+        <Button className="w-full mb-3" size="lg" asChild>
+          <Link href={`/${locale}/pay`}>{t("checkout")}</Link>
+        </Button>
+      )}
 
       <Button variant="outline" className="w-full" asChild>
         <Link href={`/${locale}/menu`}>{t("continueShopping")}</Link>
