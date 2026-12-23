@@ -1,32 +1,56 @@
-# 🍔 Food Ordering & Management System
+# 🍕 Pizza Palace — Food Ordering Platform
 
-A full-stack food ordering platform built with **Next.js 15 (App Router)**, **React 19**, and **TypeScript** — with authentication, a dynamic cart, Stripe payments, real-time updates, and multi-language support.
+![Project cover](docs/cover.jpg)
 
-**🔗 Live demo:** https://food-ordering-app-one-phi.vercel.app/en
+A bilingual (Arabic RTL / English) food ordering platform built with
+**Next.js 15 (App Router)**, **React 19**, and **TypeScript**: browse a menu,
+customize items, check out with Stripe, and track the order live.
 
-## ✨ Key Features
+**🔗 Live demo:** https://food-ordering-app-one-phi.vercel.app
 
-- **Next.js App Router architecture** — Server Components for a small client bundle and fast initial load, Server Actions for type-safe data mutations
-- **Multi-provider authentication** — NextAuth.js (Auth.js v5) with Prisma adapter, OAuth and credentials
-- **Cart & checkout** — dynamic cart with Stripe checkout and webhook handling for payment confirmation
-- **Relational data modelling** — Prisma ORM with PostgreSQL, migrations, and end-to-end type safety
-- **Validation everywhere** — Zod schemas shared between client forms and server actions
-- **Internationalisation** — multi-language routing and messages with next-intl
-- **Real-time updates** — Pusher channels for live order/status changes
-- **Image management** — Cloudinary uploads and optimised delivery
-- **Responsive UI** — Tailwind CSS 4, Radix UI primitives, dark mode with next-themes
+> Independent portfolio project by a frontend-focused developer. The backend
+> side is handled through Next.js Server Actions/API routes with Prisma and
+> PostgreSQL — it is a showcase of product UI and integration work, not a
+> production restaurant system with real customers.
+
+## ✨ Features
+
+- **Bilingual UI with full RTL** — Arabic (Cairo font, natural copy, localized
+  prices/numbers/dates) and English, via next-intl locale routing
+- **Menu discovery** — category filtering, instant search, sorting
+  (name/price), active-filter chips, and an empty state with reset
+- **Product customization** — sizes and extras with live price updates,
+  quick add-to-cart from menu cards
+- **Cart & checkout** — quantity steppers, itemized summary, a visible
+  checkout-steps indicator (Cart → Details → Payment → Confirmation), and
+  Stripe payment with webhook confirmation
+- **Live order tracking** — visual status timeline
+  (Pending → Confirmed → Preparing → Out for Delivery → Delivered) updated in
+  real time with Pusher
+- **Accounts & roles** — NextAuth (Auth.js v5) with Prisma adapter;
+  `USER` / `ADMIN` / `DELIVERY` roles, admin dashboard for products, users and
+  orders, and a delivery dashboard
+- **Polish** — loading skeletons, localized SEO metadata with Open Graph and
+  hreflang, `next/image` optimization (AVIF/WebP), Cloudinary image uploads,
+  dark mode, Zod validation on forms and server actions
+
+## 📸 Screenshots
+
+Real screenshots are pending — the cover image above is a project cover, not
+a screenshot. Screenshots of the home, menu, cart, and tracking pages will be
+added here.
 
 ## 🛠️ Tech Stack
 
 | Area | Tools |
 |---|---|
-| Framework | Next.js 15 (App Router, Server Actions), React 19 |
-| Language | TypeScript |
-| Styling | Tailwind CSS 4, Radix UI, Lucide icons |
-| State | Redux Toolkit, Zustand |
-| Database & ORM | PostgreSQL, Prisma |
-| Authentication | NextAuth.js (Auth.js v5) |
-| Payments | Stripe |
+| Framework | Next.js 15.5 (App Router, Server Actions), React 19 |
+| Language | TypeScript 5 |
+| Styling | Tailwind CSS 4, Radix UI primitives, Lucide icons, next-themes |
+| State | Redux Toolkit (cart), Zustand |
+| Database & ORM | PostgreSQL (Neon), Prisma 6 |
+| Authentication | NextAuth.js (Auth.js v5) + Prisma adapter |
+| Payments | Stripe (checkout + webhooks) |
 | Validation | Zod |
 | i18n / Realtime / Media | next-intl, Pusher, Cloudinary |
 | Deployment | Vercel |
@@ -39,17 +63,54 @@ cd food-ordering-app
 npm install
 ```
 
-Create a `.env` file with your own values:
+Create a `.env` file based on `.env.example` with your own values:
 
 ```env
 DATABASE_URL=
+DIRECT_URL=
 NEXTAUTH_SECRET=
-# plus Stripe, Cloudinary and Pusher keys
+NEXTAUTH_URL=
+NEXT_PUBLIC_APP_URL=
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+# Optional realtime (Pusher)
+PUSHER_APP_ID=
+PUSHER_KEY=
+PUSHER_SECRET=
+PUSHER_CLUSTER=
+NEXT_PUBLIC_PUSHER_KEY=
+NEXT_PUBLIC_PUSHER_CLUSTER=
 ```
+
+Then set up the database and run the dev server:
 
 ```bash
 npx prisma migrate dev
+npx prisma db seed   # seeds sample categories and one product
 npm run dev
+```
+
+The seed creates sample menu data only — **no demo account is published**;
+register a new account in the app to try the ordering flow.
+
+## 🗂️ Project Structure
+
+```
+src/
+  app/
+    [locale]/        # all pages: home, menu, cart, pay, orders, profile,
+                     # admin, delivery, about, contact, auth
+    api/             # route handlers (orders, products, Stripe, uploads…)
+    actions/         # server actions
+  components/        # header, footer, menu, cart/checkout, admin, delivery, ui
+  i18n/locales/      # next-intl UI messages (ar/en)
+  dictionaries/      # server-only typed dictionary for forms/auth/admin
+  lib/               # auth, formatters, SEO helpers, utilities
+  redux/             # cart state
+prisma/              # schema, migrations, seed
 ```
 
 ## 🌐 Internationalisation notes
