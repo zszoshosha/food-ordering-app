@@ -131,6 +131,43 @@ All pages live under `src/app/[locale]/`; the middleware
 (`localePrefix: "always"`, default locale `ar`) redirects unprefixed
 paths such as `/` and `/menu` to their localized equivalents.
 
+## 🖼️ Imagery
+
+Pizza Palace is a fictional restaurant built as a portfolio project. The food
+photography is demo imagery from [Unsplash](https://unsplash.com), used under
+the [Unsplash Licence](https://unsplash.com/license) (free to use, no
+permission or attribution required — credited here anyway). Photos were
+downloaded, resized, and converted to WebP in `public/assets/images/food/`,
+and are served through `next/image`. Product images stored in the database
+(admin uploads) always take precedence; `src/lib/productImages.ts` only
+falls back to this bundled photography when a stored image is empty or a
+placeholder/watermarked preview.
+
+| File | Unsplash photo |
+|---|---|
+| `hero-margherita.webp` | https://images.unsplash.com/photo-1574071318508-1cdbab80d002 |
+| `margherita.webp` | https://images.unsplash.com/photo-1573821663912-6df460f9c684 |
+| `cheese.webp` | https://images.unsplash.com/photo-1513104890138-7c749659a591 |
+| `napoli.webp` | https://images.unsplash.com/photo-1585238342024-78d387f4a707 |
+| `four-cheese.webp` | https://images.unsplash.com/photo-1595708684082-a173bb3a06c5 |
+| `supreme.webp` | https://images.unsplash.com/photo-1552539618-7eec9b4d1796 |
+| `palace-special.webp` | https://images.unsplash.com/photo-1613564834361-9436948817d1 |
+| `garden-veggie.webp` | https://images.unsplash.com/photo-1590947132387-155cc02f3212 |
+| `spinach-feta.webp` | https://images.unsplash.com/photo-1593560708920-61dd98c46a4e |
+| `farmhouse-veggie.webp` | https://images.unsplash.com/photo-1574126154517-d1e0d89ef734 |
+| `pepperoni.webp` | https://images.unsplash.com/photo-1628840042765-356cda07504e |
+| `meat-feast.webp` | https://images.unsplash.com/photo-1604382354936-07c5d9983bd3 |
+| `bbq-chicken.webp` | https://images.unsplash.com/photo-1594007654729-407eedc4be65 |
+| `seafood-pasta.webp` | https://images.unsplash.com/photo-1595295333158-4742f28fbd85 |
+| `grilled-salmon.webp` | https://images.unsplash.com/photo-1559742811-822873691df8 |
+| `category-classic.webp` | https://images.unsplash.com/photo-1565299624946-b28f40a0ae38 |
+| `category-specialty.webp` | https://images.unsplash.com/photo-1595854341625-f33ee10dbf94 |
+| `category-vegetarian.webp` | https://images.unsplash.com/photo-1512621776951-a57141f2eefd |
+| `category-meat.webp` | https://images.unsplash.com/photo-1544025162-d76694265947 |
+| `category-seafood.webp` | https://images.unsplash.com/photo-1565680018434-b513d5e5fd47 |
+| `restaurant-interior.webp` | https://images.unsplash.com/photo-1555396273-367ea4eb4db5 |
+| `fresh-ingredients.webp` | https://images.unsplash.com/photo-1466637574441-749b8f19452f |
+
 ## 👤 Author
 
 **Abd Elaziz Magdy** — Frontend Developer (React & Next.js), Jeddah, Saudi Arabia
