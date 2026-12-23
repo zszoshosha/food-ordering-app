@@ -13,6 +13,7 @@ import { useParams, usePathname } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { Globe } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 
 // List of supported languages with display names and flag emojis
 const languages = [
@@ -21,6 +22,7 @@ const languages = [
 ];
 
 export default function LanguageSwitcher() {
+  const t = useTranslations("common");
   const params = useParams();
   const pathname = usePathname();
   const router = useRouter();
@@ -29,8 +31,6 @@ export default function LanguageSwitcher() {
 
   // Extract the current locale from URL params (e.g., "en" from /en/menu)
   const currentLocale = params.locale as string;
-  // Determine if current language is Arabic for RTL dropdown positioning
-  const isArabic = currentLocale === "ar";
 
   /**
    * Handles switching to a new language.
@@ -66,7 +66,7 @@ export default function LanguageSwitcher() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors"
-        aria-label="Change language"
+        aria-label={t("changeLanguage")}
       >
         <Globe className="w-5 h-5" />
         <span className="hidden sm:inline">
@@ -77,7 +77,7 @@ export default function LanguageSwitcher() {
 
       {isOpen && (
         <div
-          className={`absolute ${isArabic ? "left-0" : "right-0"} mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50`}
+          className={`absolute end-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50`}
         >
           {languages.map((language) => (
             <button

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { formatCurrency } from "@/lib/formatters";
 
 type MenuCardProps = {
   id: string;
@@ -31,7 +32,7 @@ const MenuCard = ({ name, image, price, description }: MenuCardProps) => {
         <div className="flex items-center justify-between gap-3">
           <h3 className="line-clamp-1 text-lg font-semibold">{name}</h3>
           <span className="text-sm font-bold text-primary">
-            ${price.toFixed(2)}
+            {formatCurrency(price)}
           </span>
         </div>
         <p className="line-clamp-2 text-sm text-muted-foreground">

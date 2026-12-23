@@ -35,6 +35,16 @@ body {
   font-family: var(--font-display), "Times New Roman", serif;
 }
 
+/* Arabic: use Cairo (loaded in the root layout) for body and display text,
+   since Manrope/Playfair Display ship Latin glyphs only. */
+html[lang="ar"] body {
+  font-family: var(--font-arabic), var(--font-body), "Segoe UI", sans-serif;
+}
+
+html[lang="ar"] .font-display {
+  font-family: var(--font-arabic), var(--font-display), serif;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;

@@ -3,8 +3,7 @@ import { useState } from "react";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
-import { useParams } from "next/navigation";
-import { Languages } from "@/constants/enums";
+import { useTranslations } from "next-intl";
 
 interface Props extends IFormField {}
 interface IState {
@@ -24,7 +23,7 @@ const PasswordField = ({
 }: Props) => {
   const [state, setState] = useState(INITIAL_STATE);
   const { showPassword } = state;
-  const { locale } = useParams();
+  const t = useTranslations("common");
   const handleClickShowPassword = () =>
     setState((prevState) => ({
       ...prevState,
@@ -58,9 +57,8 @@ const PasswordField = ({
           type="button"
           onClick={handleClickShowPassword}
           onMouseDown={handleMouseDownPassword}
-          className={`absolute ${
-            locale === Languages.ARABIC ? "left-3" : "right-3"
-          }`}
+          className="absolute end-3"
+          aria-label={showPassword ? t("hidePassword") : t("showPassword")}
         >
           {showPassword ? (
             <EyeOffIcon className="h-4 w-4" />

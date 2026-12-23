@@ -2,16 +2,17 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 type SearchBarProps = {
   placeholder?: string;
   ariaLabel?: string;
 };
 
-const SearchBar = ({
-  placeholder = "Search...",
-  ariaLabel = "Search products",
-}: SearchBarProps) => {
+const SearchBar = ({ placeholder, ariaLabel }: SearchBarProps) => {
+  const t = useTranslations("menu");
+  const resolvedPlaceholder = placeholder ?? t("searchPlaceholder");
+  const resolvedAriaLabel = ariaLabel ?? t("searchProducts");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -51,7 +52,7 @@ const SearchBar = ({
   return (
     <form onSubmit={handleSubmit} className="w-full">
       <label htmlFor="menu-search" className="sr-only">
-        {ariaLabel}
+        {resolvedAriaLabel}
       </label>
       <div className="relative">
         <input
@@ -63,14 +64,14 @@ const SearchBar = ({
             setValue(nextValue);
             updateSearchParam(nextValue);
           }}
-          placeholder={placeholder}
-          aria-label={ariaLabel}
-          className="w-full rounded-xl border border-border bg-white/80 px-4 py-3 pr-12 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          placeholder={resolvedPlaceholder}
+          aria-label={resolvedAriaLabel}
+          className="w-full rounded-xl border border-border bg-white/80 px-4 py-3 pe-12 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
         <button
           type="submit"
-          className="absolute inset-y-0 right-2 my-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
-          aria-label={ariaLabel}
+          className="absolute inset-y-0 end-2 my-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
+          aria-label={resolvedAriaLabel}
         >
           <span aria-hidden="true">⌕</span>
         </button>

@@ -39,6 +39,7 @@
   "auth": {
     "login": {
       "title": "Welcome Back",
+      "subtitle": "Sign in to continue your order",
       "name": {
         "label": "Name",
         "placeholder": "Enter your name"
@@ -52,6 +53,7 @@
         "placeholder": "Enter your password"
       },
       "submit": "Sign In",
+      "loading": "Signing in...",
       "authPrompt": {
         "message": "Don't have an account?",
         "signUpLinkText": "Create one"
@@ -59,6 +61,7 @@
     },
     "register": {
       "title": "Create Account",
+      "subtitle": "Join us and start ordering your favorite meals",
       "name": {
         "label": "Name",
         "placeholder": "Enter your name"
@@ -76,6 +79,7 @@
         "placeholder": "Confirm your password"
       },
       "submit": "Sign Up",
+      "loading": "Registering...",
       "authPrompt": {
         "message": "Already have an account?",
         "loginLinkText": "Sign In"

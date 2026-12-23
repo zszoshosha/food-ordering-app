@@ -28,8 +28,8 @@ const Footer = () => {
   const contactItems = [
     { icon: Phone, value: "+1 (555) 123-4567", dir: "ltr" as const },
     { icon: Mail, value: "info@pizzapalace.com", dir: "ltr" as const },
-    { icon: MapPin, value: "123 Main Street, Food City", dir: undefined },
-    { icon: Clock, value: "11:00 AM - 11:00 PM", dir: "ltr" as const },
+    { icon: MapPin, value: t("common.address"), dir: undefined },
+    { icon: Clock, value: t("common.openingHoursShort"), dir: undefined },
   ];
 
   return (
@@ -41,7 +41,7 @@ const Footer = () => {
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
                 <Pizza className="h-5 w-5" />
               </span>
-              Pizza Palace
+              {t("common.brand")}
             </h3>
             <p className="text-sm leading-relaxed text-slate-400">
               {t("footer.description")}
@@ -101,7 +101,7 @@ const Footer = () => {
 
         <div className="border-t border-slate-800 pt-6 text-center text-sm text-slate-500">
           <p>
-            &copy; {currentYear} Pizza Palace. {t("footer.rights")}
+            &copy; {currentYear} {t("common.brand")}. {t("footer.rights")}
           </p>
         </div>
       </div>

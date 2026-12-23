@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope, Playfair_Display } from "next/font/google";
+import { Cairo, Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ReduxProvider } from "@/redux/provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -23,6 +23,18 @@ const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-display",
   weight: ["500", "600", "700"],
+  preload: false,
+});
+
+/**
+ * Arabic font: Manrope/Playfair have no Arabic glyphs, so Arabic text
+ * would fall back to system fonts. Cairo covers Arabic + Latin and is
+ * applied via globals.css when <html lang="ar">.
+ */
+const cairo = Cairo({
+  subsets: ["arabic", "latin"],
+  variable: "--font-arabic",
+  weight: ["400", "500", "600", "700", "800"],
   preload: false,
 });
 
@@ -58,7 +70,7 @@ export default async function RootLayout({
   return (
     <html lang={locale || "en"} dir={isArabic ? "rtl" : "ltr"}>
       <body
-        className={`${manrope.variable} ${playfairDisplay.variable} ${manrope.className}`}
+        className={`${manrope.variable} ${playfairDisplay.variable} ${cairo.variable} ${manrope.className}`}
       >
         {/* ReduxProvider wraps everything to enable global state (cart, etc.) */}
         <ReduxProvider>

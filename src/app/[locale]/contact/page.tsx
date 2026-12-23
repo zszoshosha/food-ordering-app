@@ -23,15 +23,15 @@ export default function ContactPage() {
             </h2>
             <div className="space-y-4">
               <div>
-                <h3 className="font-semibold mb-2">{t("address")}</h3>
+                <h3 className="font-semibold mb-2">{t("addressLabel")}</h3>
                 <p className="text-muted-foreground">{t("address")}</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">{t("phone")}</h3>
+                <h3 className="font-semibold mb-2">{t("phoneLabel")}</h3>
                 <p className="text-muted-foreground">{t("phone")}</p>
               </div>
               <div>
-                <h3 className="font-semibold mb-2">{t("email")}</h3>
+                <h3 className="font-semibold mb-2">{t("emailLabel")}</h3>
                 <p className="text-muted-foreground">{t("emailAddress")}</p>
               </div>
               <div>

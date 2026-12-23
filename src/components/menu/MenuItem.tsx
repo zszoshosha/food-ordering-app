@@ -3,7 +3,7 @@ import Image from "next/image";
 import AddToCartButton from "./AddToCartButton";
 import QuickAddButton from "./QuickAddButton";
 import { ProductWithRelations } from "@/types/Product";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 /**
  * Displays a single product card in the menu grid.
@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
  */
 const MenuItem = ({ item }: { item: ProductWithRelations }) => {
   const t = useTranslations("menu");
+  const locale = useLocale();
   const basePrice = Number(item.basePrice || 0);
   const minSizePrice = item.sizes.length
     ? Math.min(...item.sizes.map((size) => Number(size.price || 0)))
@@ -30,7 +31,7 @@ const MenuItem = ({ item }: { item: ProductWithRelations }) => {
           className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
         />
         <span className="absolute start-3 top-3 rounded-full bg-background/90 px-3 py-1 text-sm font-bold text-primary shadow-sm backdrop-blur">
-          {t("from")} {formatCurrency(startingPrice)}
+          {t("from")} {formatCurrency(startingPrice, locale)}
         </span>
       </div>
 

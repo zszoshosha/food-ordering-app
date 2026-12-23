@@ -44,19 +44,19 @@ const About = () => {
           <div className="grid grid-cols-2 gap-6">
             <div className="bg-white p-6 rounded-lg shadow-md text-center">
               <div className="text-4xl font-bold text-primary mb-2">5+</div>
-              <p className="text-gray-600">Years of Excellence</p>
+              <p className="text-gray-600">{t("statsYears")}</p>
             </div>
             <div className="bg-white p-6 rounded-lg shadow-md text-center">
               <div className="text-4xl font-bold text-primary mb-2">10K+</div>
-              <p className="text-gray-600">Happy Customers</p>
+              <p className="text-gray-600">{t("statsCustomers")}</p>
             </div>
             <div className="bg-white p-6 rounded-lg shadow-md text-center">
               <div className="text-4xl font-bold text-primary mb-2">50+</div>
-              <p className="text-gray-600">Menu Items</p>
+              <p className="text-gray-600">{t("statsItems")}</p>
             </div>
             <div className="bg-white p-6 rounded-lg shadow-md text-center">
               <div className="text-4xl font-bold text-primary mb-2">100%</div>
-              <p className="text-gray-600">Fresh Ingredients</p>
+              <p className="text-gray-600">{t("statsFresh")}</p>
             </div>
           </div>
         </div>

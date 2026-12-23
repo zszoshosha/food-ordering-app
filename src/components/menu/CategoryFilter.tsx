@@ -1,21 +1,21 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 const CATEGORY_OPTIONS = [
-  { label: "All", value: "ALL" },
-  { label: "Pizza", value: "pizza" },
-  { label: "Burger", value: "burger" },
-  { label: "Grills", value: "grills" },
+  { labelKey: "categories.all", value: "ALL" },
+  { labelKey: "categories.pizza", value: "pizza" },
+  { labelKey: "categories.burger", value: "burger" },
+  { labelKey: "categories.grills", value: "grills" },
 ] as const;
 
 type CategoryFilterProps = {
   ariaLabel?: string;
 };
 
-const CategoryFilter = ({
-  ariaLabel = "Filter products by category",
-}: CategoryFilterProps) => {
+const CategoryFilter = ({ ariaLabel }: CategoryFilterProps) => {
+  const t = useTranslations("menu");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -41,7 +41,7 @@ const CategoryFilter = ({
   return (
     <div
       role="group"
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? t("filterByCategory")}
       className="flex w-full flex-wrap items-center gap-3 overflow-x-auto pb-1"
     >
       {CATEGORY_OPTIONS.map((category) => {
@@ -61,7 +61,7 @@ const CategoryFilter = ({
                 : "border-border bg-white/80 text-foreground hover:border-primary hover:text-primary"
             }`}
           >
-            {category.label}
+            {t(category.labelKey)}
           </button>
         );
       })}

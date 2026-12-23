@@ -21,37 +21,37 @@ const AdminPage = async ({
   const { locale } = await params;
   const session = await requireAuth(locale, "ADMIN");
   const t = await getTranslations("admin");
+  const tCommon = await getTranslations("common");
+  const tProfile = await getTranslations("profile");
 
   const adminSections = [
     {
       title: t("tabs.profile"),
-      description:
-        "Review the signed-in account and keep access details in sync.",
+      description: t("sections.profile"),
       icon: LayoutGrid,
       tone: "bg-primary/10 text-primary",
     },
     {
       title: t("tabs.categories"),
-      description:
-        "Organize the menu structure and keep groups easy to browse.",
+      description: t("sections.categories"),
       icon: ClipboardList,
       tone: "bg-secondary/20 text-primary",
     },
     {
       title: t("tabs.menuItems"),
-      description: "Build, edit, and publish dishes from one place.",
+      description: t("sections.menuItems"),
       icon: ShoppingBag,
       tone: "bg-accent/15 text-primary",
     },
     {
       title: t("tabs.users"),
-      description: "Track customer accounts and management access.",
+      description: t("sections.users"),
       icon: Users,
       tone: "bg-muted text-foreground",
     },
     {
       title: t("tabs.orders"),
-      description: "Follow active orders and prepare for fulfillment.",
+      description: t("sections.orders"),
       icon: Settings2,
       tone: "bg-primary/10 text-primary",
     },
@@ -62,7 +62,7 @@ const AdminPage = async ({
       <div className="container mx-auto px-4">
         <div className="max-w-3xl">
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-primary">
-            Management
+            {tCommon("management")}
           </p>
           <h1 className="mt-3 text-4xl font-bold text-foreground md:text-5xl">
             {t("title")}
@@ -75,17 +75,23 @@ const AdminPage = async ({
         <div className="mt-10 grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
           <EditUserForm
             title={t("title")}
-            description={`Welcome admin ${session.user?.name ?? session.user?.email ?? "user"}`}
+            description={tCommon("welcomeAdmin", {
+              name:
+                session.user?.name ?? session.user?.email ?? tCommon("user"),
+            })}
             helperText={t("helperText")}
-            actionLabel={
-              locale === "ar"
-                ? "إدارة عبر الشاشات المخصصة"
-                : "Manage through the dedicated screens"
-            }
+            actionLabel={tCommon("manageDedicated")}
             labels={{
-              name: "Name",
-              email: "Email",
-              role: "Role",
+              name: tProfile("form.name.label"),
+              email: tProfile("form.email.label"),
+              role: tCommon("role"),
+              kickerAdmin: tCommon("management"),
+              kickerAccount: tCommon("account"),
+              status: tCommon("status"),
+              statusAdmin: tCommon("adminAccessActive"),
+              statusCustomer: tCommon("profileAccessActive"),
+              noteAdmin: tCommon("adminEditsNote"),
+              noteCustomer: tCommon("profileEditsNote"),
             }}
             user={{
               name: session.user?.name,
@@ -98,10 +104,10 @@ const AdminPage = async ({
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                  Quick areas
+                  {t("quickAreas")}
                 </p>
                 <h2 className="mt-2 text-2xl font-bold text-foreground">
-                  Core management sections
+                  {t("coreSections")}
                 </h2>
               </div>
               <span className="rounded-full border bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">

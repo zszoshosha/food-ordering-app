@@ -4,6 +4,7 @@ import { OrderStatus } from "@/lib/order-state-machine";
 import { requireAuth } from "@/lib/requireAuth";
 import { getUserOrders } from "@/server/Actions/Order";
 import Link from "@/components/link";
+import { getTranslations } from "next-intl/server";
 
 const statusStyles: Record<number, string> = {
   [OrderStatus.PENDING]: "bg-amber-100 text-amber-800",
@@ -14,13 +15,13 @@ const statusStyles: Record<number, string> = {
   [OrderStatus.CANCELLED]: "bg-rose-100 text-rose-800",
 };
 
-const statusLabel: Record<number, string> = {
-  [OrderStatus.PENDING]: "Pending",
-  [OrderStatus.CONFIRMED]: "Confirmed",
-  [OrderStatus.PREPARING]: "Preparing",
-  [OrderStatus.OUT_FOR_DELIVERY]: "Out for Delivery",
-  [OrderStatus.DELIVERED]: "Delivered",
-  [OrderStatus.CANCELLED]: "Cancelled",
+const statusLabelKey: Record<number, string> = {
+  [OrderStatus.PENDING]: "status.pending",
+  [OrderStatus.CONFIRMED]: "status.confirmed",
+  [OrderStatus.PREPARING]: "status.preparing",
+  [OrderStatus.OUT_FOR_DELIVERY]: "status.outForDelivery",
+  [OrderStatus.DELIVERED]: "status.delivered",
+  [OrderStatus.CANCELLED]: "status.cancelled",
 };
 
 const OrdersPage = async ({
@@ -29,13 +30,14 @@ const OrdersPage = async ({
   params: Promise<{ locale: string }>;
 }) => {
   const { locale } = await params;
+  const t = await getTranslations("orders");
   const session = await requireAuth(locale, AUTH_ROLES.CUSTOMER);
 
   if (!session.user.id) {
     return (
       <main className="min-h-screen p-6 md:p-10">
         <div className="mx-auto max-w-3xl rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-700">
-          Unable to load orders for this account.
+          {t("loadError")}
         </div>
       </main>
     );
@@ -46,7 +48,7 @@ const OrdersPage = async ({
   return (
     <main className="min-h-screen p-6 md:p-10">
       <div className="mx-auto max-w-5xl space-y-6">
-        <h1 className="text-3xl font-bold">Your Orders</h1>
+        <h1 className="text-3xl font-bold">{t("title")}</h1>
 
         {!result.success ? (
           <p className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-700">
@@ -54,7 +56,7 @@ const OrdersPage = async ({
           </p>
         ) : result.data.length === 0 ? (
           <p className="rounded-lg border bg-card p-4 text-muted-foreground">
-            You have no orders yet.
+            {t("empty")}
           </p>
         ) : (
           <div className="space-y-4">
@@ -66,21 +68,23 @@ const OrdersPage = async ({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-semibold">
-                      Order #{order.id.slice(0, 8)}
+                      {t("orderNumber", { id: order.id.slice(0, 8) })}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {new Date(order.createdAt).toLocaleString()}
+                      {new Date(order.createdAt).toLocaleString(locale)}
                     </p>
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-end">
                     <p className="font-semibold">
-                      {formatCurrency(+order.total)}
+                      {formatCurrency(+order.total, locale)}
                     </p>
                     <span
                       className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${statusStyles[+order.status] ?? "bg-muted text-foreground"}`}
                     >
-                      {statusLabel[+order.status] ?? "Unknown"}
+                      {statusLabelKey[+order.status]
+                        ? t(statusLabelKey[+order.status])
+                        : t("unknownStatus")}
                     </span>
                   </div>
                 </div>
@@ -94,7 +98,9 @@ const OrdersPage = async ({
                       <span>
                         {item.product.name} x {item.quantity}
                       </span>
-                      <span>{formatCurrency(item.price * item.quantity)}</span>
+                      <span>
+                        {formatCurrency(item.price * item.quantity, locale)}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -104,7 +110,7 @@ const OrdersPage = async ({
                     href={`/${locale}/orders/${order.id}/track`}
                     className="inline-flex rounded-md border px-3 py-2 text-sm font-medium"
                   >
-                    Track order
+                    {t("track")}
                   </Link>
                 </div>
               </article>

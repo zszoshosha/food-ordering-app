@@ -26,7 +26,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { getCartItemQuantity } from "@/lib/cart";
 import { toast } from "sonner";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { SlidersHorizontal } from "lucide-react";
 
 /**
@@ -36,6 +36,7 @@ import { SlidersHorizontal } from "lucide-react";
  */
 const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
   const t = useTranslations("menu");
+  const locale = useLocale();
   const cart = useAppSelector(selectCartItems);
   const extra = cart.find((cartItem) => cartItem.id === item.id)?.extras || [];
   const [selectedExtra, setSelectedExtra] = useState<Extra[]>(extra);
@@ -74,7 +75,7 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
 
   const handleCartMutation = (type: "increase" | "decrease") => {
     const toastId = toast.loading(
-      type === "increase" ? "Adding item to cart..." : "Updating cart...",
+      type === "increase" ? t("addingToCart") : t("updatingCart"),
     );
 
     startTransition(() => {
@@ -97,14 +98,14 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
         }
 
         toast.success(
-          type === "increase" ? "Added to cart." : "Cart updated.",
+          type === "increase" ? t("addedToCart") : t("cartUpdated"),
           {
             id: toastId,
           },
         );
       } catch {
         setOptimisticResetVersion((current) => current + 1);
-        toast.error("Failed to update cart.", { id: toastId });
+        toast.error(t("cartUpdateFailed"), { id: toastId });
       }
     });
   };
@@ -136,7 +137,7 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
           </DialogHeader>
           <div className="space-y-10">
             <div className="space-y-4 text-center">
-              <Label htmlFor="pick-size">pick your size</Label>
+              <Label htmlFor="pick-size">{t("pickSize")}</Label>
               {item.sizes.length > 0 ? (
                 <PickSize
                   sizes={item.sizes}
@@ -145,13 +146,11 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
                   setSelectedSize={setSelectedSize}
                 />
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  No size options available.
-                </p>
+                <p className="text-sm text-muted-foreground">{t("noSizes")}</p>
               )}
             </div>
             <div className="space-y-4 text-center">
-              <Label htmlFor="add-extras">Any Extras?</Label>
+              <Label htmlFor="add-extras">{t("anyExtras")}</Label>
               <Extras
                 extras={item.extras}
                 selectedExtra={selectedExtra}
@@ -166,7 +165,7 @@ const AddToCartButton = ({ item }: { item: ProductWithRelations }) => {
                 onClick={() => handleCartMutation("increase")}
                 disabled={isPending}
               >
-                Add to Cart {formatCurrency(totalPrice)}
+                {t("addToCart")} {formatCurrency(totalPrice, locale)}
               </Button>
             ) : (
               <ChooseQuantity
@@ -203,6 +202,8 @@ function PickSize({
   selectedSize: Size | null;
   setSelectedSize: React.Dispatch<React.SetStateAction<Size | null>>;
 }) {
+  const t = useTranslations("menu");
+  const locale = useLocale();
   return (
     <RadioGroup
       aria-labelledby="pick-size"
@@ -217,11 +218,12 @@ function PickSize({
       {sizes.map((size: Size) => (
         <div
           key={size.id}
-          className="flex items-center space-x-2 border border-border rounded-lg p-4 bg-card hover:bg-accent transition-colors"
+          className="flex items-center gap-2 border border-border rounded-lg p-4 bg-card hover:bg-accent transition-colors"
         >
           <RadioGroupItem value={size.id} id={size.id} />
           <Label htmlFor={size.id}>
-            {size.name} {formatCurrency(size.price + item.basePrice)}
+            {t.has(`sizes.${size.name}`) ? t(`sizes.${size.name}`) : size.name}{" "}
+            {formatCurrency(size.price + item.basePrice, locale)}
           </Label>
         </div>
       ))}
@@ -244,10 +246,12 @@ function Extras({
   selectedExtra: Extra[];
   setSelectedExtra: React.Dispatch<React.SetStateAction<Extra[]>>;
 }) {
+  const t = useTranslations("menu");
+  const locale = useLocale();
   return extras.map((extra: Extra) => (
     <div
       key={extra.id}
-      className="flex items-center space-x-2 border border-border rounded-lg p-4 bg-card hover:bg-accent transition-colors"
+      className="flex items-center gap-2 border border-border rounded-lg p-4 bg-card hover:bg-accent transition-colors"
     >
       <Checkbox
         id={extra.id}
@@ -266,8 +270,8 @@ function Extras({
         htmlFor={extra.id}
         className="text-sm text-accent font-medium leading-none peer-disabled:cursor-none"
       >
-        {extra.name}
-        {formatCurrency(Number(extra.price || 0))}
+        {t.has(`extras.${extra.name}`) ? t(`extras.${extra.name}`) : extra.name}{" "}
+        {formatCurrency(Number(extra.price || 0), locale)}
       </Label>
     </div>
   ));
@@ -291,6 +295,8 @@ const ChooseQuantity = ({
   onIncrease: () => void;
   onDecrease: () => void;
 }) => {
+  const t = useTranslations("menu");
+  const locale = useLocale();
   return (
     <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4">
       <div className="flex items-center gap-3 bg-muted/40 border border-border rounded-full px-3 py-2">
@@ -301,6 +307,7 @@ const ChooseQuantity = ({
           className="rounded-full w-9 h-9 p-0"
           onClick={onDecrease}
           disabled={itemQuantity <= 1}
+          aria-label={t("decreaseQuantity")}
         >
           -
         </Button>
@@ -314,6 +321,7 @@ const ChooseQuantity = ({
           className="rounded-full w-9 h-9 p-0"
           onClick={onIncrease}
           disabled={isPending}
+          aria-label={t("increaseQuantity")}
         >
           +
         </Button>
@@ -325,7 +333,7 @@ const ChooseQuantity = ({
         className="w-full sm:w-auto"
         disabled={isPending}
       >
-        Add More {formatCurrency(totalPrice)}
+        {t("addMore")} {formatCurrency(totalPrice, locale)}
       </Button>
     </div>
   );

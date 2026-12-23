@@ -4,6 +4,8 @@ import { requireAuth } from "@/lib/requireAuth";
 import { updateAdminOrderStatus, getAdminOrders } from "@/server/Actions/Admin";
 import { AdminOrderStatus } from "@/types/admin";
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
+import { formatCurrency } from "@/lib/formatters";
 
 const ACTIVE_ORDER_STATUSES = new Set<number>([
   AdminOrderStatus.PENDING,
@@ -30,6 +32,19 @@ const OrdersManagementPage = async ({
   params: Promise<{ locale: string }>;
 }) => {
   const { locale } = await params;
+  const t = await getTranslations("admin.ordersPage");
+  const tOrders = await getTranslations("orders");
+  const statusLabel = (status: number) => {
+    const key = {
+      [AdminOrderStatus.PENDING]: "status.pending",
+      [AdminOrderStatus.CONFIRMED]: "status.confirmed",
+      [AdminOrderStatus.PREPARING]: "status.preparing",
+      [AdminOrderStatus.OUT_FOR_DELIVERY]: "status.outForDelivery",
+      [AdminOrderStatus.DELIVERED]: "status.delivered",
+      [AdminOrderStatus.CANCELLED]: "status.cancelled",
+    }[status];
+    return key ? tOrders(key) : tOrders("unknownStatus");
+  };
   await requireAuth(locale, AUTH_ROLES.ADMIN);
 
   const result = await getAdminOrders({
@@ -59,19 +74,17 @@ const OrdersManagementPage = async ({
     <main className="min-h-screen p-6 md:p-10">
       <div className="mx-auto max-w-6xl space-y-6">
         <header>
-          <h1 className="text-3xl font-bold">Admin Orders Management</h1>
-          <p className="text-sm text-muted-foreground mt-2">
-            Manage active orders and update status in real time.
-          </p>
+          <h1 className="text-3xl font-bold">{t("title")}</h1>
+          <p className="text-sm text-muted-foreground mt-2">{t("subtitle")}</p>
         </header>
 
         {!result.success ? (
           <p className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-700">
-            Failed to load orders: {result.error}
+            {t("loadFailed", { error: result.error })}
           </p>
         ) : activeOrders.length === 0 ? (
           <p className="rounded-lg border bg-card p-4 text-muted-foreground">
-            No active orders right now.
+            {t("empty")}
           </p>
         ) : (
           <div className="space-y-4">
@@ -83,7 +96,7 @@ const OrdersManagementPage = async ({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <p className="font-semibold">
-                      Order #{order.id.slice(0, 8)}
+                      {tOrders("orderNumber", { id: order.id.slice(0, 8) })}
                     </p>
                     <p className="text-sm text-muted-foreground">
                       {order.userName} ({order.userEmail})
@@ -93,16 +106,14 @@ const OrdersManagementPage = async ({
                     </p>
                   </div>
 
-                  <div className="text-right">
+                  <div className="text-end">
                     <span
                       className={`inline-flex rounded-full border px-3 py-1 text-xs font-medium ${statusBadgeClass[order.status] ?? "bg-muted text-foreground border-border"}`}
                     >
-                      {ADMIN_ORDER_STATUS_OPTIONS.find(
-                        (opt) => opt.value === order.status,
-                      )?.label ?? "Unknown"}
+                      {statusLabel(order.status)}
                     </span>
                     <p className="mt-2 text-sm font-semibold">
-                      ${Number(order.total).toFixed(2)}
+                      {formatCurrency(Number(order.total), locale)}
                     </p>
                   </div>
                 </div>
@@ -116,7 +127,7 @@ const OrdersManagementPage = async ({
                     htmlFor={`status-${order.id}`}
                     className="text-sm font-medium"
                   >
-                    Update status
+                    {t("updateStatus")}
                   </label>
                   <select
                     id={`status-${order.id}`}
@@ -126,7 +137,7 @@ const OrdersManagementPage = async ({
                   >
                     {ADMIN_ORDER_STATUS_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {statusLabel(option.value)}
                       </option>
                     ))}
                   </select>
@@ -134,7 +145,7 @@ const OrdersManagementPage = async ({
                     type="submit"
                     className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
                   >
-                    Save
+                    {t("save")}
                   </button>
                 </form>
               </article>

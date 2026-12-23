@@ -43,7 +43,6 @@ const Navbar = () => {
   const params = useParams();
   // Extract locale from URL params for locale-aware link matching and RTL support
   const locale = params.locale as string;
-  const isArabic = locale === "ar";
 
   // Generate navigation links with translated titles
   const links = getLinks(t);
@@ -65,7 +64,7 @@ const Navbar = () => {
         size="sm"
         className="lg:hidden hover:scale-105 transition-transform"
         onClick={() => setOpenMenu(true)}
-        aria-label="Open menu"
+        aria-label={t("common.openMenu")}
       >
         <Menu className="w-6! h-6!" />
       </Button>
@@ -82,22 +81,16 @@ const Navbar = () => {
       {/* Navigation Menu */}
       <ul
         className={`fixed lg:static ${
-          openMenu
-            ? isArabic
-              ? "right-0 z-50"
-              : "left-0 z-50"
-            : isArabic
-              ? "right-full"
-              : "left-full"
-        } top-0 px-10 py-20 lg:p-0 bg-background lg:bg-transparent transition-all duration-300 ease-in-out h-full lg:h-auto flex-col lg:flex-row w-70 sm:w-[320px] lg:w-auto flex items-start lg:items-center gap-8 lg:gap-6 shadow-2xl lg:shadow-none ${isArabic ? "border-l" : "border-r"} lg:border-0`}
+          openMenu ? "start-0 z-50" : "-start-full"
+        } top-0 px-10 py-20 lg:p-0 bg-background lg:bg-transparent transition-all duration-300 ease-in-out h-full lg:h-auto flex-col lg:flex-row w-70 sm:w-[320px] lg:w-auto flex items-start lg:items-center gap-8 lg:gap-6 shadow-2xl lg:shadow-none border-e lg:border-0`}
       >
         {/* Mobile Close Button */}
         <Button
           variant="secondary"
           size="sm"
-          className={`absolute top-6 ${isArabic ? "left-6" : "right-6"} lg:hidden hover:scale-105 transition-transform`}
+          className="absolute top-6 end-6 lg:hidden hover:scale-105 transition-transform"
           onClick={() => setOpenMenu(false)}
-          aria-label="Close menu"
+          aria-label={t("common.closeMenu")}
         >
           <XIcon className="w-6! h-6!" />
         </Button>
@@ -125,7 +118,7 @@ const Navbar = () => {
                     <ShoppingCart className="w-5! h-5!" />
                     {cartQuantity > 0 && (
                       <span
-                        className={`absolute -top-3 ${isArabic ? "-left-3" : "-right-3"} bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold`}
+                        className={`absolute -top-3 -end-3 bg-primary text-primary-foreground rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold`}
                       >
                         {cartQuantity}
                       </span>
@@ -136,7 +129,7 @@ const Navbar = () => {
                   <>
                     {link.title}
                     {isActive && !link.isCart && (
-                      <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full" />
+                      <span className="absolute -bottom-1 inset-x-0 h-0.5 bg-primary rounded-full" />
                     )}
                   </>
                 )}

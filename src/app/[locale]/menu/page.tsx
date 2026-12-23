@@ -4,6 +4,8 @@ import MainHeading from "@/components/main-heading";
 import Menu from "@/components/menu";
 import { db, withPrismaRetry } from "@/lib/prisma";
 import { ProductWithRelations } from "@/types/Product";
+import { getTranslations } from "next-intl/server";
+import { formatNumber } from "@/lib/formatters";
 
 type MenuPageParams = {
   locale: string;
@@ -39,13 +41,14 @@ const CATEGORY_ICONS: Record<string, string> = {
   SEAFOOD: "🦐",
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  ALL: "All Pizzas",
-  CLASSIC: "Classic",
-  SPECIALTY: "Specialty",
-  VEGETARIAN: "Vegetarian",
-  MEAT: "Meat",
-  SEAFOOD: "Seafood",
+// Category labels come from menu.categories.* in the locale files.
+const CATEGORY_LABEL_KEYS: Record<string, string> = {
+  ALL: "categories.allPizzas",
+  CLASSIC: "categories.classic",
+  SPECIALTY: "categories.specialty",
+  VEGETARIAN: "categories.vegetarian",
+  MEAT: "categories.meat",
+  SEAFOOD: "categories.seafood",
 };
 
 const isMenuCategory = (value: string): value is ProductCategory =>
@@ -142,11 +145,15 @@ export default async function MenuPage({
   );
 
   const categoryOptions = ["ALL", ...DEFAULT_CATEGORY_IDS];
+  const t = await getTranslations("menu");
+  const tCommon = await getTranslations("common");
+  const categoryLabel = (id: string) =>
+    CATEGORY_LABEL_KEYS[id] ? t(CATEGORY_LABEL_KEYS[id]) : id;
 
   return (
     <main className="py-10 md:py-14 page-surface">
       <div className="container mx-auto px-4">
-        <MainHeading title="Our Menu" subTitle="Explore" />
+        <MainHeading title={t("title")} subTitle={t("explore")} />
 
         <div className="mt-8 mb-6 grid grid-cols-1 md:grid-cols-[1fr_240px] gap-4 max-w-4xl mx-auto">
           <form action={`/${locale}/menu`} method="get" className="contents">
@@ -156,15 +163,18 @@ export default async function MenuPage({
               type="search"
               name="search"
               defaultValue={search}
-              placeholder="Search by pizza name or ingredient..."
+              placeholder={t("searchPlaceholder")}
               className="w-full h-11 rounded-xl border border-border bg-white/70 px-4 text-sm outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary"
-              aria-label="Search pizzas"
+              aria-label={t("searchAria")}
             />
           </form>
 
           <div className="grid grid-cols-1 gap-3 md:grid-cols-1">
             <div className="h-11 rounded-xl border border-border bg-white/70 px-3 text-sm text-muted-foreground flex items-center">
-              Page {safePage} of {totalPages}
+              {tCommon("pageOf", {
+                page: formatNumber(safePage, locale),
+                total: formatNumber(totalPages, locale),
+              })}
             </div>
           </div>
         </div>
@@ -188,30 +198,32 @@ export default async function MenuPage({
                     : "border-border bg-white/70 text-foreground hover:border-primary hover:text-primary"
                 }`}
               >
-                <span className="mr-2">{CATEGORY_ICONS[categoryId]}</span>
-                {CATEGORY_LABELS[categoryId] ?? categoryId}
+                <span className="me-2">{CATEGORY_ICONS[categoryId]}</span>
+                {categoryLabel(categoryId)}
               </Link>
             );
           })}
         </div>
 
         <div className="mb-6 text-center text-sm text-muted-foreground">
-          Showing{" "}
-          <span className="font-semibold text-primary">{products.length}</span>{" "}
-          of <span className="font-semibold text-primary">{totalItems}</span>{" "}
-          items
+          {t("showingItems", {
+            shown: formatNumber(products.length, locale),
+            total: formatNumber(totalItems, locale),
+          })}
           {search ? (
             <>
               {" "}
-              for{" "}
-              <span className="font-semibold text-foreground">"{search}"</span>
+              <span className="font-semibold text-foreground">
+                {t("showingFor", { search })}
+              </span>
             </>
           ) : null}
           {category !== "ALL" ? (
             <>
               {" "}
-              in{" "}
-              <span className="font-semibold text-foreground">{category}</span>
+              <span className="font-semibold text-foreground">
+                {t("showingIn", { category: categoryLabel(category) })}
+              </span>
             </>
           ) : null}
         </div>
@@ -221,23 +233,24 @@ export default async function MenuPage({
         ) : (
           <div className="text-center py-16">
             <h3 className="text-2xl font-semibold text-gray-900 mb-2">
-              No products found
+              {t("noProducts")}
             </h3>
-            <p className="text-gray-600 mb-6">
-              Try another search term or clear the category filter.
-            </p>
+            <p className="text-gray-600 mb-6">{t("noProductsHint")}</p>
             <Link
               href={`/${locale}/menu`}
               className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:opacity-90"
             >
-              Reset Filters
+              {t("resetFilters")}
             </Link>
           </div>
         )}
 
         <div className="mt-10 flex items-center justify-between gap-4 flex-wrap">
           <div className="text-sm text-muted-foreground">
-            Page {safePage} of {totalPages}
+            {tCommon("pageOf", {
+              page: formatNumber(safePage, locale),
+              total: formatNumber(totalPages, locale),
+            })}
           </div>
           <div className="flex items-center gap-3">
             {safePage > 1 ? (
@@ -249,11 +262,11 @@ export default async function MenuPage({
                 })}
                 className="inline-flex items-center justify-center rounded-full border border-border bg-white/70 px-4 py-2 text-sm font-medium hover:border-primary hover:text-primary"
               >
-                Previous
+                {tCommon("previous")}
               </Link>
             ) : (
               <span className="inline-flex items-center justify-center rounded-full border border-border bg-white/40 px-4 py-2 text-sm font-medium text-muted-foreground">
-                Previous
+                {tCommon("previous")}
               </span>
             )}
 
@@ -266,11 +279,11 @@ export default async function MenuPage({
                 })}
                 className="inline-flex items-center justify-center rounded-full border border-border bg-white/70 px-4 py-2 text-sm font-medium hover:border-primary hover:text-primary"
               >
-                Next
+                {tCommon("next")}
               </Link>
             ) : (
               <span className="inline-flex items-center justify-center rounded-full border border-border bg-white/40 px-4 py-2 text-sm font-medium text-muted-foreground">
-                Next
+                {tCommon("next")}
               </span>
             )}
           </div>

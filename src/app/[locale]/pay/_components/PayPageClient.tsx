@@ -20,7 +20,7 @@ import { toast } from "sonner";
  */
 const PayPageClient = ({ locale }: { locale: string }) => {
   const t = useTranslations("checkout");
-  const tCart = useTranslations("Cart");
+  const tCart = useTranslations("cart");
   const router = useRouter();
   const dispatch = useAppDispatch();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,7 +94,7 @@ const PayPageClient = ({ locale }: { locale: string }) => {
         return;
       }
 
-      toast.loading("Preparing payment...", {
+      toast.loading(t("preparingPayment"), {
         id: checkoutToastId,
       });
 
@@ -128,7 +128,7 @@ const PayPageClient = ({ locale }: { locale: string }) => {
       }
 
       if (paymentIntentResult.data.simulated) {
-        toast.loading("Confirming payment...", {
+        toast.loading(t("confirmingPayment"), {
           id: checkoutToastId,
         });
 
@@ -211,6 +211,7 @@ const PayPageClient = ({ locale }: { locale: string }) => {
                   id="phone"
                   name="phone"
                   placeholder="+1 555 000 1234"
+                  dir="ltr"
                   required
                 />
               </div>
@@ -248,11 +249,11 @@ const PayPageClient = ({ locale }: { locale: string }) => {
             </div>
 
             <div className="grid gap-2">
-              <Label htmlFor="notes">{t("deliveryInfo")}</Label>
+              <Label htmlFor="notes">{t("notes")}</Label>
               <Textarea
                 id="notes"
                 name="notes"
-                placeholder={t("deliveryInfo")}
+                placeholder={t("notesPlaceholder")}
               />
             </div>
 
@@ -275,18 +276,22 @@ const PayPageClient = ({ locale }: { locale: string }) => {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">{tCart("subtotal")}</span>
-                <span className="font-medium">{formatCurrency(subtotal)}</span>
+                <span className="font-medium">
+                  {formatCurrency(subtotal, locale)}
+                </span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-gray-600">{tCart("tax")} (10%)</span>
-                <span className="font-medium">{formatCurrency(tax)}</span>
+                <span className="font-medium">
+                  {formatCurrency(tax, locale)}
+                </span>
               </div>
               <div className="border-t pt-3 flex items-center justify-between">
                 <span className="text-lg font-semibold">
                   {tCart("grandTotal")}
                 </span>
                 <span className="text-lg font-bold text-green-600">
-                  {formatCurrency(total)}
+                  {formatCurrency(total, locale)}
                 </span>
               </div>
             </div>

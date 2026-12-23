@@ -35,7 +35,7 @@ const QuickAddButton = ({ item }: { item: ProductWithRelations }) => {
         image: item.image,
       }),
     );
-    toast.success(t("addToCart"));
+    toast.success(t("addedToCart"));
   };
 
   return (

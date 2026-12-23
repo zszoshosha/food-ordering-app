@@ -15,9 +15,13 @@ import {
 import Image from "next/image";
 import { Trash2, Minus, Plus } from "lucide-react";
 import { getCartItemTotal } from "@/lib/cart";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatNumber } from "@/lib/formatters";
+import { useLocale, useTranslations } from "next-intl";
 
 const CartItems = () => {
+  const t = useTranslations("cart");
+  const tMenu = useTranslations("menu");
+  const locale = useLocale();
   const items = useAppSelector(selectCartItems);
   const dispatch = useAppDispatch();
 
@@ -48,7 +52,7 @@ const CartItems = () => {
   if (items.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-md p-8 text-center">
-        <p className="text-gray-500 text-lg">Your cart is empty</p>
+        <p className="text-gray-500 text-lg">{t("empty")}</p>
       </div>
     );
   }
@@ -57,7 +61,7 @@ const CartItems = () => {
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
       <h2 className="text-2xl font-bold mb-6">
-        Your Cart ({items.length} {items.length === 1 ? "Item" : "Items"})
+        {t("itemsCount", { count: items.length })}
       </h2>
       <div className="space-y-4">
         {items.map((item, index) => (
@@ -82,21 +86,28 @@ const CartItems = () => {
               {/* Size */}
               {item.size && (
                 <p className="text-sm text-gray-600">
-                  Size: <span className="font-medium">{item.size.name}</span> (
-                  {formatCurrency(item.size.price)})
+                  {t("size")}:{" "}
+                  <span className="font-medium">
+                    {tMenu.has(`sizes.${item.size.name}`)
+                      ? tMenu(`sizes.${item.size.name}`)
+                      : item.size.name}
+                  </span>{" "}
+                  ({formatCurrency(item.size.price, locale)})
                 </p>
               )}
 
               {/* Extras */}
               {item.extras && item.extras.length > 0 && (
                 <div className="text-sm text-gray-600 mt-1">
-                  <span className="font-medium">Extras:</span>
-                  <ul className="ml-4 list-disc">
+                  <span className="font-medium">{t("extras")}:</span>
+                  <ul className="ms-4 list-disc">
                     {item.extras.map((extra, idx) =>
                       extra ? (
                         <li key={idx}>
-                          {extra.name} (
-                          {formatCurrency(Number(extra.price || 0))})
+                          {tMenu.has(`extras.${extra.name}`)
+                            ? tMenu(`extras.${extra.name}`)
+                            : extra.name}{" "}
+                          ({formatCurrency(Number(extra.price || 0), locale)})
                         </li>
                       ) : null,
                     )}
@@ -109,17 +120,17 @@ const CartItems = () => {
                 <button
                   onClick={() => handleDecreaseQuantity(item.id)}
                   className="p-1 rounded-full hover:bg-gray-100 transition"
-                  aria-label="Decrease quantity"
+                  aria-label={tMenu("decreaseQuantity")}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
                 <span className="font-semibold w-8 text-center">
-                  {item.quantity || 1}
+                  {formatNumber(item.quantity || 1, locale)}
                 </span>
                 <button
                   onClick={() => handleIncreaseQuantity(item)}
                   className="p-1 rounded-full hover:bg-gray-100 transition"
-                  aria-label="Increase quantity"
+                  aria-label={tMenu("increaseQuantity")}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
@@ -131,14 +142,14 @@ const CartItems = () => {
               <button
                 onClick={() => handleRemoveItem(item.id)}
                 className="text-red-500 hover:text-red-700 transition"
-                aria-label="Remove item"
+                aria-label={t("removeItem")}
               >
                 <Trash2 className="w-5 h-5" />
               </button>
-              <div className="text-right">
-                <p className="text-sm text-gray-500">Total</p>
+              <div className="text-end">
+                <p className="text-sm text-gray-500">{t("total")}</p>
                 <p className="text-xl font-bold text-primary">
-                  {formatCurrency(getCartItemTotal(item))}
+                  {formatCurrency(getCartItemTotal(item), locale)}
                 </p>
               </div>
             </div>

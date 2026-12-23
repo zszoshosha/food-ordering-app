@@ -31,10 +31,10 @@ type UserOrder = {
 
 const timelineSteps = [0, 1, 2, 3, 4];
 
-const getEstimatedDelivery = (createdAt: string) => {
+const getEstimatedDelivery = (createdAt: string, locale: string) => {
   const base = new Date(createdAt).getTime();
   const eta = new Date(base + 40 * 60 * 1000);
-  return eta.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  return eta.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
 };
 
 const OrderHistoryPanel = ({ locale }: { locale: string }) => {
@@ -138,12 +138,12 @@ const OrderHistoryPanel = ({ locale }: { locale: string }) => {
                       #{order.id.slice(0, 8)}
                     </p>
                     <p className="text-sm text-muted-foreground">
-                      {new Date(order.createdAt).toLocaleString()}
+                      {new Date(order.createdAt).toLocaleString(locale)}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <p className="font-semibold text-foreground">
-                      {formatCurrency(Number(order.total || 0))}
+                      {formatCurrency(Number(order.total || 0), locale)}
                     </p>
                     <p className="text-sm text-primary font-medium">
                       {statusLabels[activeStatus as 0 | 1 | 2 | 3 | 4]}
@@ -155,9 +155,9 @@ const OrderHistoryPanel = ({ locale }: { locale: string }) => {
                   <Clock3 className="h-4 w-4" />
                   <span>
                     {t("orders.etaPrefix")}{" "}
-                    {getEstimatedDelivery(order.createdAt)}
+                    {getEstimatedDelivery(order.createdAt, locale)}
                   </span>
-                  <Truck className="h-4 w-4 ml-1" />
+                  <Truck className="h-4 w-4 ms-1" />
                 </div>
 
                 <ol className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">

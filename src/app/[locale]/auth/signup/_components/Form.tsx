@@ -66,7 +66,7 @@ function Form({ translation }: { translation: Translations }) {
       })}
       <SubmitButton
         text={translation.auth.register.submit}
-        loadingText="Registering..."
+        loadingText={translation.auth.register.loading}
         className="w-full mt-4"
       />
     </form>

@@ -3,13 +3,14 @@
 import { createPusherClient } from "@/lib/pusher-client";
 import { OrderStatus } from "@/lib/order-state-machine";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 
 const steps = [
-  { status: OrderStatus.PENDING, label: "Pending" },
-  { status: OrderStatus.CONFIRMED, label: "Confirmed" },
-  { status: OrderStatus.PREPARING, label: "Preparing" },
-  { status: OrderStatus.OUT_FOR_DELIVERY, label: "Out for Delivery" },
-  { status: OrderStatus.DELIVERED, label: "Delivered" },
+  { status: OrderStatus.PENDING, labelKey: "status.pending" },
+  { status: OrderStatus.CONFIRMED, labelKey: "status.confirmed" },
+  { status: OrderStatus.PREPARING, labelKey: "status.preparing" },
+  { status: OrderStatus.OUT_FOR_DELIVERY, labelKey: "status.outForDelivery" },
+  { status: OrderStatus.DELIVERED, labelKey: "status.delivered" },
 ];
 
 const progressWidthClassByStep = [
@@ -27,6 +28,7 @@ const OrderTrackingClient = ({
   orderId: string;
   initialStatus: number;
 }) => {
+  const t = useTranslations("orders");
   const [status, setStatus] = useState(initialStatus);
 
   useEffect(() => {
@@ -63,11 +65,11 @@ const OrderTrackingClient = ({
 
   return (
     <section className="rounded-xl border bg-card p-6 shadow-sm">
-      <h2 className="text-xl font-semibold">Live Order Tracking</h2>
+      <h2 className="text-xl font-semibold">{t("trackingTitle")}</h2>
 
       {isCancelled ? (
         <p className="mt-4 rounded-lg bg-rose-50 p-3 text-sm font-medium text-rose-700">
-          This order has been cancelled.
+          {t("cancelled")}
         </p>
       ) : (
         <div className="mt-6 space-y-4">
@@ -90,7 +92,7 @@ const OrderTrackingClient = ({
                       : "border-border bg-muted/40 text-muted-foreground"
                   }`}
                 >
-                  {step.label}
+                  {t(step.labelKey)}
                 </li>
               );
             })}

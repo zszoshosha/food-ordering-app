@@ -6,6 +6,7 @@ import { ActionResponse } from "@/types/action-response";
 import { MapPinned, PackageCheck, Truck } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { useLocale, useTranslations } from "next-intl";
 
 type DeliveryOrder = {
   id: string;
@@ -21,10 +22,9 @@ type DeliveryOrder = {
   }>;
 };
 
-const DELIVERY_AUTH_ERROR_MESSAGE =
-  "You must be signed in as delivery staff or admin to access this queue.";
-
 const DeliveryDashboard = () => {
+  const t = useTranslations("delivery");
+  const locale = useLocale();
   const [orders, setOrders] = useState<DeliveryOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -42,27 +42,24 @@ const DeliveryDashboard = () => {
 
       if (!response.ok) {
         if (!payload.success && payload.error === "Unauthorized") {
-          throw new Error(DELIVERY_AUTH_ERROR_MESSAGE);
+          throw new Error(t("authError"));
         }
 
         if (!payload.success) {
-          throw new Error(payload.error || "Failed to load delivery queue.");
+          throw new Error(payload.error || t("loadFailed"));
         }
 
-        throw new Error("Failed to load delivery queue.");
+        throw new Error(t("loadFailed"));
       }
 
       if (!payload.success) {
-        throw new Error(payload.error || "Failed to load delivery queue.");
+        throw new Error(payload.error || t("loadFailed"));
       }
 
       setOrders(payload.data);
     } catch (error) {
       console.error("Error fetching delivery orders", error);
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to load delivery queue.";
+      const message = error instanceof Error ? error.message : t("loadFailed");
       toast.error(message);
     } finally {
       setLoading(false);
@@ -81,7 +78,7 @@ const DeliveryDashboard = () => {
 
   const markDelivered = async (orderId: string) => {
     setUpdatingId(orderId);
-    const toastId = toast.loading("Marking order as delivered...");
+    const toastId = toast.loading(t("markingDelivered"));
 
     try {
       const response = await fetch("/api/delivery/orders", {
@@ -99,21 +96,16 @@ const DeliveryDashboard = () => {
       }>;
       if (!response.ok) {
         if (!payload.success) {
-          throw new Error(
-            payload.error || "Failed to mark order as delivered.",
-          );
+          throw new Error(payload.error || t("markFailed"));
         }
 
-        throw new Error("Failed to mark order as delivered.");
+        throw new Error(t("markFailed"));
       }
 
       setOrders((current) => current.filter((item) => item.id !== orderId));
-      toast.success("Order marked as delivered.", { id: toastId });
+      toast.success(t("markedDelivered"), { id: toastId });
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to mark order as delivered.";
+      const message = error instanceof Error ? error.message : t("markFailed");
       toast.error(message, { id: toastId });
     } finally {
       setUpdatingId(null);
@@ -123,45 +115,41 @@ const DeliveryDashboard = () => {
   return (
     <section className="mt-8 rounded-3xl border bg-card p-6 shadow-sm md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold text-foreground">Delivery Queue</h2>
+        <h2 className="text-2xl font-bold text-foreground">{t("queue")}</h2>
         <Button variant="outline" onClick={fetchDeliveryOrders}>
-          Refresh
+          {t("refresh")}
         </Button>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Open deliveries
+            {t("openDeliveries")}
           </p>
           <p className="mt-2 text-2xl font-semibold">{pendingCount}</p>
         </div>
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Queue value
+            {t("queueValue")}
           </p>
           <p className="mt-2 text-2xl font-semibold">
-            {formatCurrency(pendingRevenue)}
+            {formatCurrency(pendingRevenue, locale)}
           </p>
         </div>
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Avg. handoff ETA
+            {t("avgEta")}
           </p>
-          <p className="mt-2 text-2xl font-semibold">15-25 min</p>
+          <p className="mt-2 text-2xl font-semibold">{t("etaValue")}</p>
         </div>
       </div>
 
       {loading ? (
-        <p className="mt-6 text-sm text-muted-foreground">
-          Loading delivery orders...
-        </p>
+        <p className="mt-6 text-sm text-muted-foreground">{t("loading")}</p>
       ) : orders.length === 0 ? (
         <div className="mt-6 rounded-2xl border bg-background p-6 text-center">
           <PackageCheck className="mx-auto h-8 w-8 text-primary" />
-          <p className="mt-3 text-sm text-muted-foreground">
-            No orders are currently waiting for delivery.
-          </p>
+          <p className="mt-3 text-sm text-muted-foreground">{t("empty")}</p>
         </div>
       ) : (
         <div className="mt-6 space-y-4">
@@ -187,12 +175,12 @@ const DeliveryDashboard = () => {
                       {order.address}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-end">
                     <p className="font-semibold">
-                      {formatCurrency(order.total)}
+                      {formatCurrency(order.total, locale)}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {itemCount} items
+                      {t("itemsCount", { count: itemCount })}
                     </p>
                   </div>
                 </div>
@@ -203,8 +191,10 @@ const DeliveryDashboard = () => {
                     disabled={updatingId === order.id}
                     className="rounded-full"
                   >
-                    <Truck className="mr-2 h-4 w-4" />
-                    {updatingId === order.id ? "Updating..." : "Mark Delivered"}
+                    <Truck className="me-2 h-4 w-4" />
+                    {updatingId === order.id
+                      ? t("updating")
+                      : t("markDelivered")}
                   </Button>
                 </div>
               </article>

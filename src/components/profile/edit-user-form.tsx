@@ -12,6 +12,13 @@ type EditUserFormProps = {
     name: string;
     email: string;
     role: string;
+    kickerAdmin?: string;
+    kickerAccount?: string;
+    status?: string;
+    statusAdmin?: string;
+    statusCustomer?: string;
+    noteAdmin?: string;
+    noteCustomer?: string;
   };
   user: {
     name?: string | null;
@@ -41,9 +48,11 @@ const EditUserForm = ({
   return (
     <section className="overflow-hidden rounded-3xl border bg-card shadow-sm">
       <div className="grid gap-0 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="border-b bg-linear-to-br from-primary/10 via-background to-secondary/20 p-6 md:p-8 lg:border-b-0 lg:border-r">
+        <div className="border-b bg-linear-to-br from-primary/10 via-background to-secondary/20 p-6 md:p-8 lg:border-b-0 lg:border-e">
           <p className="text-sm font-semibold uppercase tracking-[0.25em] text-primary">
-            {isAdmin ? "Management" : "Account"}
+            {isAdmin
+              ? (labels.kickerAdmin ?? "Management")
+              : (labels.kickerAccount ?? "Account")}
           </p>
           <h1 className="mt-3 text-3xl font-bold text-foreground md:text-4xl">
             {title}
@@ -63,12 +72,14 @@ const EditUserForm = ({
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                Status
+                {labels.status ?? "Status"}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {isAdmin
-                  ? "Administrative access is active for this account."
-                  : "Profile access is active for this customer account."}
+                  ? (labels.statusAdmin ??
+                    "Administrative access is active for this account.")
+                  : (labels.statusCustomer ??
+                    "Profile access is active for this customer account.")}
               </p>
             </div>
           </div>
@@ -95,8 +106,10 @@ const EditUserForm = ({
 
             <div className="rounded-2xl border bg-muted/40 p-4 text-sm text-muted-foreground">
               {isAdmin
-                ? "Admin changes are still managed through the dedicated management screens."
-                : "Profile edits are disabled in this view until the update flow is connected."}
+                ? (labels.noteAdmin ??
+                  "Admin changes are still managed through the dedicated management screens.")
+                : (labels.noteCustomer ??
+                  "Profile edits are disabled in this view until the update flow is connected.")}
             </div>
 
             <Button type="button" className="mt-2 w-full sm:w-fit" disabled>

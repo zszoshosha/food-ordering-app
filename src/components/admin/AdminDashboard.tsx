@@ -19,6 +19,8 @@ import { ProductWithRelations } from "@/types/Product";
 import { adminProductSchema } from "@/validation/admin";
 import { useEffect, useMemo, useOptimistic, useState } from "react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
+import { formatNumber } from "@/lib/formatters";
 import type { ZodIssue } from "zod";
 
 type DashboardTab = "menuItems" | "users" | "orders";
@@ -48,11 +50,7 @@ type ProductFieldName =
 type ProductFormErrors = Partial<Record<ProductFieldName, string>>;
 
 type ProductCategoryValue =
-  | "CLASSIC"
-  | "SPECIALTY"
-  | "VEGETARIAN"
-  | "MEAT"
-  | "SEAFOOD";
+  "CLASSIC" | "SPECIALTY" | "VEGETARIAN" | "MEAT" | "SEAFOOD";
 
 type ProductSizeValue = "SMALL" | "MEDIUM" | "LARGE";
 type ExtraIngredientValue = "CHEESE" | "BACON" | "MUSHROOMS" | "PEPPERS";
@@ -69,46 +67,57 @@ type OrderOptimisticAction = { id: string; status: AdminOrderStatus };
 
 const PRODUCT_CATEGORY_OPTIONS: Array<{
   value: ProductCategoryValue;
-  label: string;
+  labelKey: string;
 }> = [
-  { value: "CLASSIC", label: "Classic" },
-  { value: "SPECIALTY", label: "Specialty" },
-  { value: "VEGETARIAN", label: "Vegetarian" },
-  { value: "MEAT", label: "Meat Lovers" },
-  { value: "SEAFOOD", label: "Seafood" },
+  { value: "CLASSIC", labelKey: "categories.classic" },
+  { value: "SPECIALTY", labelKey: "categories.specialty" },
+  { value: "VEGETARIAN", labelKey: "categories.vegetarian" },
+  { value: "MEAT", labelKey: "categories.meat" },
+  { value: "SEAFOOD", labelKey: "categories.seafood" },
 ];
 
-const PRODUCT_SIZE_OPTIONS: Array<{ value: ProductSizeValue; label: string }> =
-  [
-    { value: "SMALL", label: "Small" },
-    { value: "MEDIUM", label: "Medium" },
-    { value: "LARGE", label: "Large" },
-  ];
+const PRODUCT_SIZE_OPTIONS: Array<{
+  value: ProductSizeValue;
+  labelKey: string;
+}> = [
+  { value: "SMALL", labelKey: "sizes.SMALL" },
+  { value: "MEDIUM", labelKey: "sizes.MEDIUM" },
+  { value: "LARGE", labelKey: "sizes.LARGE" },
+];
 
 const EXTRA_INGREDIENT_OPTIONS: Array<{
   value: ExtraIngredientValue;
-  label: string;
+  labelKey: string;
 }> = [
-  { value: "CHEESE", label: "Cheese" },
-  { value: "BACON", label: "Bacon" },
-  { value: "MUSHROOMS", label: "Mushrooms" },
-  { value: "PEPPERS", label: "Peppers" },
+  { value: "CHEESE", labelKey: "extras.CHEESE" },
+  { value: "BACON", labelKey: "extras.BACON" },
+  { value: "MUSHROOMS", labelKey: "extras.MUSHROOMS" },
+  { value: "PEPPERS", labelKey: "extras.PEPPERS" },
 ];
 
 const USER_ROLE_OPTIONS = [
-  { value: "ALL", label: "All Roles" },
-  { value: "USER", label: "Users" },
-  { value: "DELIVERY", label: "Delivery" },
-  { value: "ADMIN", label: "Admins" },
+  { value: "ALL", labelKey: "allRoles" },
+  { value: "USER", labelKey: "roleUsers" },
+  { value: "DELIVERY", labelKey: "roleDelivery" },
+  { value: "ADMIN", labelKey: "roleAdmins" },
 ] as const;
 
+// Status labels resolve through orders.status.* (see statusLabel below).
 const ORDER_STATUS_FILTER_OPTIONS = [
-  { value: "ALL", label: "All Statuses" },
+  { value: "ALL" },
   ...ADMIN_ORDER_STATUS_OPTIONS.map((option) => ({
     value: String(option.value),
-    label: option.label,
   })),
 ] as const;
+
+const ORDER_STATUS_LABEL_KEYS: Record<number, string> = {
+  0: "status.pending",
+  1: "status.confirmed",
+  2: "status.preparing",
+  3: "status.outForDelivery",
+  4: "status.delivered",
+  5: "status.cancelled",
+};
 
 const INITIAL_PRODUCT_FORM: ProductFormState = {
   name: "",
@@ -121,29 +130,27 @@ const INITIAL_PRODUCT_FORM: ProductFormState = {
   extras: [],
 };
 
-const PRODUCT_FIELD_LABELS: Record<ProductFieldName, string> = {
-  name: "Product Name",
-  description: "Description",
-  image: "Image",
-  basePrice: "Base Price",
-  order: "Display Order",
-  category: "Category",
-  sizes: "Sizes",
-  extras: "Extras",
+const PRODUCT_FIELD_LABEL_KEYS: Record<ProductFieldName, string> = {
+  name: "productName",
+  description: "description",
+  image: "image",
+  basePrice: "basePrice",
+  order: "displayOrder",
+  category: "category",
+  sizes: "sizes",
+  extras: "extras",
 };
-
-const ADMIN_AUTH_ERROR_MESSAGE =
-  "You must be signed in as an admin to access this data.";
 
 const getAdminFetchErrorMessage = async (
   response: Response,
   fallback: string,
+  authErrorMessage: string,
 ) => {
   try {
     const payload = (await response.json()) as ActionResponse<unknown>;
     if (!payload.success) {
       if (payload.error === "Unauthorized") {
-        return ADMIN_AUTH_ERROR_MESSAGE;
+        return authErrorMessage;
       }
 
       return payload.error || fallback;
@@ -152,7 +159,7 @@ const getAdminFetchErrorMessage = async (
     return fallback;
   } catch {
     if (response.status === 401) {
-      return ADMIN_AUTH_ERROR_MESSAGE;
+      return authErrorMessage;
     }
 
     return fallback;
@@ -163,6 +170,15 @@ const getAdminFetchErrorMessage = async (
  * Production admin dashboard for products, users, and orders.
  */
 const AdminDashboard = ({ locale }: AdminDashboardProps) => {
+  const t = useTranslations("admin.dashboard");
+  const tAdmin = useTranslations("admin");
+  const tMenu = useTranslations("menu");
+  const tOrders = useTranslations("orders");
+  const tCommon = useTranslations("common");
+  const statusLabel = (status: number) =>
+    ORDER_STATUS_LABEL_KEYS[status]
+      ? tOrders(ORDER_STATUS_LABEL_KEYS[status])
+      : tOrders("unknownStatus");
   const [activeTab, setActiveTab] = useState<DashboardTab>("menuItems");
 
   const [products, setProducts] = useState<ProductWithRelations[]>([]);
@@ -253,20 +269,20 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
   const tabLabels = useMemo(
     () => ({
-      menuItems: locale === "ar" ? "عناصر القائمة" : "Menu Items",
-      users: locale === "ar" ? "المستخدمون" : "Users",
-      orders: locale === "ar" ? "الطلبات" : "Orders",
+      menuItems: tAdmin("tabs.menuItems"),
+      users: tAdmin("tabs.users"),
+      orders: tAdmin("tabs.orders"),
     }),
-    [locale],
+    [tAdmin],
   );
 
   const analyticsBars = useMemo(() => {
     const data = [
-      { label: "Revenue", value: overview.totalRevenue, color: "#f97316" },
-      { label: "Orders", value: overview.totalOrders, color: "#3b82f6" },
-      { label: "Users", value: overview.totalUsers, color: "#10b981" },
+      { label: t("revenue"), value: overview.totalRevenue, color: "#f97316" },
+      { label: t("orders"), value: overview.totalOrders, color: "#3b82f6" },
+      { label: t("users"), value: overview.totalUsers, color: "#10b981" },
       {
-        label: "Products",
+        label: t("products"),
         value: overview.totalProducts,
         color: "#ef4444",
       },
@@ -277,7 +293,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       ...item,
       percent: (item.value / maxValue) * 100,
     }));
-  }, [overview]);
+  }, [overview, t]);
 
   const analyticsTrend = useMemo(() => {
     const base = Math.max(overview.totalRevenue, 1);
@@ -346,7 +362,11 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       });
       if (!response.ok) {
         throw new Error(
-          await getAdminFetchErrorMessage(response, "Failed to load products."),
+          await getAdminFetchErrorMessage(
+            response,
+            t("loadProductsFailed"),
+            t("authError"),
+          ),
         );
       }
 
@@ -360,7 +380,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       setProducts(result.data);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to load products.";
+        error instanceof Error ? error.message : t("loadProductsFailed");
       toast.error(message);
     } finally {
       setIsProductsLoading(false);
@@ -379,7 +399,11 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       });
       if (!response.ok) {
         throw new Error(
-          await getAdminFetchErrorMessage(response, "Failed to load overview."),
+          await getAdminFetchErrorMessage(
+            response,
+            t("loadOverviewFailed"),
+            t("authError"),
+          ),
         );
       }
 
@@ -391,7 +415,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       setOverview(result.data);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to load overview.";
+        error instanceof Error ? error.message : t("loadOverviewFailed");
       toast.error(message);
     } finally {
       setIsOverviewLoading(false);
@@ -422,7 +446,11 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
       if (!response.ok) {
         throw new Error(
-          await getAdminFetchErrorMessage(response, "Failed to load users."),
+          await getAdminFetchErrorMessage(
+            response,
+            t("loadUsersFailed"),
+            t("authError"),
+          ),
         );
       }
 
@@ -436,7 +464,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       setUsersData(result.data);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to load users.";
+        error instanceof Error ? error.message : t("loadUsersFailed");
       toast.error(message);
     } finally {
       setIsUsersLoading(false);
@@ -467,7 +495,11 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
       if (!response.ok) {
         throw new Error(
-          await getAdminFetchErrorMessage(response, "Failed to load orders."),
+          await getAdminFetchErrorMessage(
+            response,
+            t("loadOrdersFailed"),
+            t("authError"),
+          ),
         );
       }
 
@@ -481,7 +513,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       setOrdersData(result.data);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to load orders.";
+        error instanceof Error ? error.message : t("loadOrdersFailed");
       toast.error(message);
     } finally {
       setIsOrdersLoading(false);
@@ -562,7 +594,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       if (!parsed.success) {
         const fieldErrors = mapIssuesToErrors(parsed.error.issues);
         setProductFormErrors(fieldErrors);
-        setProductFormError("Please fix the highlighted fields.");
+        setProductFormError(t("fixFields"));
         return;
       }
 
@@ -583,11 +615,9 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       });
 
       toast.promise(submitPromise, {
-        loading: isEditing ? "Updating product..." : "Creating product...",
-        success: isEditing ? "Product updated." : "Product created.",
-        error: isEditing
-          ? "Failed to update product."
-          : "Failed to create product.",
+        loading: isEditing ? t("updatingProduct") : t("creatingProduct"),
+        success: isEditing ? t("productUpdated") : t("productCreated"),
+        error: isEditing ? t("updateProductFailed") : t("createProductFailed"),
       });
 
       const response = await submitPromise;
@@ -607,17 +637,15 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
           }, {});
 
           setProductFormErrors(nextErrors);
-          setProductFormError(
-            result.error || "Please fix the highlighted fields.",
-          );
+          setProductFormError(result.error || t("fixFields"));
           return;
         }
 
         if (!result.success) {
-          throw new Error(result.error || "Failed to save product.");
+          throw new Error(result.error || t("saveProductFailed"));
         }
 
-        throw new Error("Failed to save product.");
+        throw new Error(t("saveProductFailed"));
       }
 
       if (result.success) {
@@ -630,7 +658,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       await fetchProducts();
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to save product.";
+        error instanceof Error ? error.message : t("saveProductFailed");
       setProductFormError(message);
       toast.error(message);
     } finally {
@@ -650,9 +678,9 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       });
 
       toast.promise(deletePromise, {
-        loading: "Deleting product...",
-        success: "Product deleted.",
-        error: "Failed to delete product.",
+        loading: t("deletingProduct"),
+        success: t("productDeleted"),
+        error: t("deleteProductFailed"),
       });
 
       const response = await deletePromise;
@@ -663,17 +691,17 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
       if (!response.ok) {
         if (!payload.success) {
-          throw new Error(payload.error || "Failed to delete product.");
+          throw new Error(payload.error || t("deleteProductFailed"));
         }
 
-        throw new Error("Failed to delete product.");
+        throw new Error(t("deleteProductFailed"));
       }
 
       setProducts((prev) => prev.filter((item) => item.id !== productId));
     } catch (error) {
       await fetchProducts();
       const message =
-        error instanceof Error ? error.message : "Failed to delete product.";
+        error instanceof Error ? error.message : t("deleteProductFailed");
       toast.error(message);
     }
   };
@@ -698,9 +726,9 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       });
 
       toast.promise(updatePromise, {
-        loading: "Updating order status...",
-        success: "Order status updated.",
-        error: "Failed to update order status.",
+        loading: t("updatingOrderStatus"),
+        success: t("orderStatusUpdated"),
+        error: t("updateOrderStatusFailed"),
       });
 
       const response = await updatePromise;
@@ -713,10 +741,10 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
       if (!response.ok) {
         if (!payload.success) {
-          throw new Error(payload.error || "Failed to update order status.");
+          throw new Error(payload.error || t("updateOrderStatusFailed"));
         }
 
-        throw new Error("Failed to update order status.");
+        throw new Error(t("updateOrderStatusFailed"));
       }
 
       if (
@@ -737,9 +765,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
     } catch (error) {
       setOrdersData((prev) => ({ ...prev, items: previousItems }));
       const message =
-        error instanceof Error
-          ? error.message
-          : "Failed to update order status.";
+        error instanceof Error ? error.message : t("updateOrderStatusFailed");
       toast.error(message);
     }
   };
@@ -747,12 +773,8 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
   return (
     <section className="mt-8 rounded-3xl border bg-card p-6 shadow-sm md:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold text-foreground">
-          Operations Console
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Manage menu, users, and order fulfillment from one dashboard.
-        </p>
+        <h2 className="text-2xl font-bold text-foreground">{t("console")}</h2>
+        <p className="text-sm text-muted-foreground">{t("consoleSubtitle")}</p>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2 border-b pb-4">
@@ -779,50 +801,67 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Total Revenue
+            {t("totalRevenue")}
           </p>
           <p className="mt-2 text-2xl font-semibold">
-            {isOverviewLoading ? "..." : formatCurrency(overview.totalRevenue)}
+            {isOverviewLoading
+              ? "..."
+              : formatCurrency(overview.totalRevenue, locale)}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Today:{" "}
-            {isOverviewLoading ? "..." : formatCurrency(overview.todayRevenue)}
+            {t("today", {
+              amount: isOverviewLoading
+                ? "..."
+                : formatCurrency(overview.todayRevenue, locale),
+            })}
           </p>
         </div>
 
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Orders
+            {t("orders")}
           </p>
           <p className="mt-2 text-2xl font-semibold">
             {isOverviewLoading ? "..." : overview.totalOrders}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Pending: {isOverviewLoading ? "..." : overview.pendingOrders}
+            {t("pending", {
+              count: isOverviewLoading
+                ? "..."
+                : formatNumber(overview.pendingOrders, locale),
+            })}
           </p>
         </div>
 
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Delivery Ops
+            {t("deliveryOps")}
           </p>
           <p className="mt-2 text-2xl font-semibold">
             {isOverviewLoading ? "..." : overview.activeDeliveryOrders}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Delivery users: {isOverviewLoading ? "..." : overview.deliveryUsers}
+            {t("deliveryUsers", {
+              count: isOverviewLoading
+                ? "..."
+                : formatNumber(overview.deliveryUsers, locale),
+            })}
           </p>
         </div>
 
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Catalog & Users
+            {t("catalogUsers")}
           </p>
           <p className="mt-2 text-2xl font-semibold">
             {isOverviewLoading ? "..." : overview.totalProducts}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            Users: {isOverviewLoading ? "..." : overview.totalUsers}
+            {t("usersCount", {
+              count: isOverviewLoading
+                ? "..."
+                : formatNumber(overview.totalUsers, locale),
+            })}
           </p>
         </div>
       </div>
@@ -830,7 +869,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Revenue Trend (Mock)
+            {t("revenueTrend")}
           </p>
           <svg viewBox="0 0 320 170" className="mt-3 h-44 w-full">
             <polyline
@@ -854,7 +893,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
         <div className="rounded-2xl border bg-background p-4">
           <p className="text-xs uppercase tracking-[0.16em] text-muted-foreground">
-            Snapshot Mix
+            {t("snapshotMix")}
           </p>
           <svg viewBox="0 0 280 150" className="mt-4 h-40 w-full">
             {analyticsBars.map((metric, index) => {
@@ -893,7 +932,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                     fill="hsl(var(--muted-foreground))"
                     fontSize="11"
                   >
-                    {Math.round(metric.value).toLocaleString()}
+                    {formatNumber(Math.round(metric.value), locale)}
                   </text>
                 </g>
               );
@@ -905,31 +944,41 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
       {activeTab === "menuItems" && (
         <div className="mt-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-lg font-semibold">Products</h3>
-            <Button onClick={openCreateProductModal}>Add Product</Button>
+            <h3 className="text-lg font-semibold">{t("products")}</h3>
+            <Button onClick={openCreateProductModal}>{t("addProduct")}</Button>
           </div>
 
           {isProductsLoading ? (
-            <p className="text-sm text-muted-foreground">Loading products...</p>
+            <p className="text-sm text-muted-foreground">
+              {t("loadingProducts")}
+            </p>
           ) : (
             <div className="overflow-x-auto rounded-xl border">
               <table className="min-w-full text-sm">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-3 py-2 text-left">Name</th>
-                    <th className="px-3 py-2 text-left">Category</th>
-                    <th className="px-3 py-2 text-left">Base Price</th>
-                    <th className="px-3 py-2 text-left">Sort</th>
-                    <th className="px-3 py-2 text-left">Actions</th>
+                    <th className="px-3 py-2 text-start">{t("name")}</th>
+                    <th className="px-3 py-2 text-start">{t("category")}</th>
+                    <th className="px-3 py-2 text-start">{t("basePrice")}</th>
+                    <th className="px-3 py-2 text-start">{t("sort")}</th>
+                    <th className="px-3 py-2 text-start">{t("actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {optimisticProducts.map((product) => (
                     <tr key={product.id} className="border-t">
                       <td className="px-3 py-2">{product.name}</td>
-                      <td className="px-3 py-2">{product.category}</td>
                       <td className="px-3 py-2">
-                        {formatCurrency(Number(product.basePrice))}
+                        {tMenu.has(
+                          `categories.${String(product.category).toLowerCase()}`,
+                        )
+                          ? tMenu(
+                              `categories.${String(product.category).toLowerCase()}`,
+                            )
+                          : product.category}
+                      </td>
+                      <td className="px-3 py-2">
+                        {formatCurrency(Number(product.basePrice), locale)}
                       </td>
                       <td className="px-3 py-2">{product.order}</td>
                       <td className="px-3 py-2">
@@ -939,22 +988,18 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                             size="sm"
                             onClick={() => openEditProductModal(product)}
                           >
-                            Edit
+                            {t("edit")}
                           </Button>
                           <Button
                             variant="destructive"
                             size="sm"
                             onClick={() => {
-                              if (
-                                confirm(
-                                  "Are you sure you want to delete this product?",
-                                )
-                              ) {
+                              if (confirm(t("confirmDelete"))) {
                                 removeProduct(product.id);
                               }
                             }}
                           >
-                            Delete
+                            {t("delete")}
                           </Button>
                         </div>
                       </td>
@@ -971,7 +1016,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
         <div className="mt-6 space-y-4">
           <div className="flex flex-wrap gap-3">
             <Input
-              placeholder="Search by name or email"
+              placeholder={t("searchUsers")}
               value={usersSearch}
               onChange={(event) => {
                 setUsersPage(1);
@@ -980,8 +1025,8 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
               className="max-w-sm"
             />
             <select
-              title="Filter users by role"
-              aria-label="Filter users by role"
+              title={t("filterRole")}
+              aria-label={t("filterRole")}
               value={usersRole}
               onChange={(event) => {
                 setUsersPage(1);
@@ -994,23 +1039,23 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
             >
               {USER_ROLE_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {t(option.labelKey)}
                 </option>
               ))}
             </select>
           </div>
 
           {isUsersLoading ? (
-            <p className="text-sm text-muted-foreground">Loading users...</p>
+            <p className="text-sm text-muted-foreground">{t("loadingUsers")}</p>
           ) : (
             <div className="overflow-x-auto rounded-xl border">
               <table className="min-w-full text-sm">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-3 py-2 text-left">Name</th>
-                    <th className="px-3 py-2 text-left">Email</th>
-                    <th className="px-3 py-2 text-left">Role</th>
-                    <th className="px-3 py-2 text-left">Orders</th>
+                    <th className="px-3 py-2 text-start">{t("name")}</th>
+                    <th className="px-3 py-2 text-start">{t("email")}</th>
+                    <th className="px-3 py-2 text-start">{t("role")}</th>
+                    <th className="px-3 py-2 text-start">{t("orders")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1029,8 +1074,11 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">
-              Page {usersData.page} of {usersData.totalPages} (
-              {usersData.totalItems} users)
+              {t("pageUsers", {
+                page: formatNumber(usersData.page, locale),
+                total: formatNumber(usersData.totalPages, locale),
+                count: formatNumber(usersData.totalItems, locale),
+              })}
             </span>
             <div className="flex gap-2">
               <Button
@@ -1039,7 +1087,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                 disabled={usersData.page <= 1}
                 onClick={() => setUsersPage((prev) => Math.max(1, prev - 1))}
               >
-                Previous
+                {tCommon("previous")}
               </Button>
               <Button
                 variant="outline"
@@ -1051,7 +1099,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                   )
                 }
               >
-                Next
+                {tCommon("next")}
               </Button>
             </div>
           </div>
@@ -1062,7 +1110,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
         <div className="mt-6 space-y-4">
           <div className="flex flex-wrap gap-3">
             <Input
-              placeholder="Search by order id, customer, email, or address"
+              placeholder={t("searchOrders")}
               value={ordersSearch}
               onChange={(event) => {
                 setOrdersPage(1);
@@ -1071,8 +1119,8 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
               className="max-w-sm"
             />
             <select
-              title="Filter orders by status"
-              aria-label="Filter orders by status"
+              title={t("filterStatus")}
+              aria-label={t("filterStatus")}
               value={ordersStatus}
               onChange={(event) => {
                 setOrdersPage(1);
@@ -1085,25 +1133,29 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
             >
               {ORDER_STATUS_FILTER_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {option.value === "ALL"
+                    ? t("allStatuses")
+                    : statusLabel(Number(option.value))}
                 </option>
               ))}
             </select>
           </div>
 
           {isOrdersLoading ? (
-            <p className="text-sm text-muted-foreground">Loading orders...</p>
+            <p className="text-sm text-muted-foreground">
+              {t("loadingOrders")}
+            </p>
           ) : (
             <div className="overflow-x-auto rounded-xl border">
               <table className="min-w-full text-sm">
                 <thead className="bg-muted/50">
                   <tr>
-                    <th className="px-3 py-2 text-left">Order ID</th>
-                    <th className="px-3 py-2 text-left">Customer</th>
-                    <th className="px-3 py-2 text-left">Address</th>
-                    <th className="px-3 py-2 text-left">Items</th>
-                    <th className="px-3 py-2 text-left">Total</th>
-                    <th className="px-3 py-2 text-left">Status</th>
+                    <th className="px-3 py-2 text-start">{t("orderId")}</th>
+                    <th className="px-3 py-2 text-start">{t("customer")}</th>
+                    <th className="px-3 py-2 text-start">{t("address")}</th>
+                    <th className="px-3 py-2 text-start">{t("items")}</th>
+                    <th className="px-3 py-2 text-start">{t("total")}</th>
+                    <th className="px-3 py-2 text-start">{t("status")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1119,12 +1171,12 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                       <td className="px-3 py-2">{order.address}</td>
                       <td className="px-3 py-2">{order.itemsCount}</td>
                       <td className="px-3 py-2">
-                        {formatCurrency(order.total)}
+                        {formatCurrency(order.total, locale)}
                       </td>
                       <td className="px-3 py-2">
                         <select
-                          title="Update order status"
-                          aria-label="Update order status"
+                          title={t("updateStatus")}
+                          aria-label={t("updateStatus")}
                           value={String(order.status)}
                           onChange={(event) => {
                             const nextStatus = Number.parseInt(
@@ -1143,7 +1195,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                               key={`${order.id}-${option.value}`}
                               value={option.value}
                             >
-                              {option.label}
+                              {statusLabel(option.value)}
                             </option>
                           ))}
                         </select>
@@ -1157,8 +1209,11 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">
-              Page {ordersData.page} of {ordersData.totalPages} (
-              {ordersData.totalItems} orders)
+              {t("pageOrders", {
+                page: formatNumber(ordersData.page, locale),
+                total: formatNumber(ordersData.totalPages, locale),
+                count: formatNumber(ordersData.totalItems, locale),
+              })}
             </span>
             <div className="flex gap-2">
               <Button
@@ -1167,7 +1222,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                 disabled={ordersData.page <= 1}
                 onClick={() => setOrdersPage((prev) => Math.max(1, prev - 1))}
               >
-                Previous
+                {tCommon("previous")}
               </Button>
               <Button
                 variant="outline"
@@ -1179,7 +1234,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                   )
                 }
               >
-                Next
+                {tCommon("next")}
               </Button>
             </div>
           </div>
@@ -1191,13 +1246,13 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
           <div className="mx-auto mt-6 max-h-[92vh] max-w-2xl overflow-y-auto rounded-2xl border bg-background p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="text-xl font-semibold">
-                {productForm.id ? "Edit Product" : "Create Product"}
+                {productForm.id ? t("editProduct") : t("createProduct")}
               </h3>
               <Button
                 variant="ghost"
                 onClick={() => setIsProductModalOpen(false)}
               >
-                Close
+                {tCommon("close")}
               </Button>
             </div>
 
@@ -1210,7 +1265,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
               <div className="space-y-2">
                 <Label htmlFor="product-name">
-                  {PRODUCT_FIELD_LABELS.name}
+                  {t(PRODUCT_FIELD_LABEL_KEYS.name)}
                 </Label>
                 <Input
                   id="product-name"
@@ -1222,7 +1277,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                       name: event.target.value,
                     }));
                   }}
-                  placeholder="Product name"
+                  placeholder={t("productNamePlaceholder")}
                 />
                 {productFormErrors.name ? (
                   <p className="text-sm text-destructive">
@@ -1233,7 +1288,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
               <div className="space-y-2">
                 <Label htmlFor="product-description">
-                  {PRODUCT_FIELD_LABELS.description}
+                  {t(PRODUCT_FIELD_LABEL_KEYS.description)}
                 </Label>
                 <textarea
                   id="product-description"
@@ -1245,7 +1300,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                       description: event.target.value,
                     }));
                   }}
-                  placeholder="Description"
+                  placeholder={t("description")}
                   className="min-h-24 rounded-md border border-input bg-background px-3 py-2 text-sm"
                 />
                 {productFormErrors.description ? (
@@ -1258,7 +1313,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
               <div className="grid gap-3 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="product-base-price">
-                    {PRODUCT_FIELD_LABELS.basePrice}
+                    {t(PRODUCT_FIELD_LABEL_KEYS.basePrice)}
                   </Label>
                   <Input
                     id="product-base-price"
@@ -1271,7 +1326,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                         basePrice: Number.parseFloat(event.target.value || "0"),
                       }));
                     }}
-                    placeholder="Base price"
+                    placeholder={t("basePricePlaceholder")}
                     min={0}
                   />
                   {productFormErrors.basePrice ? (
@@ -1283,7 +1338,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
                 <div className="space-y-2">
                   <Label htmlFor="product-display-order">
-                    {PRODUCT_FIELD_LABELS.order}
+                    {t(PRODUCT_FIELD_LABEL_KEYS.order)}
                   </Label>
                   <Input
                     id="product-display-order"
@@ -1296,7 +1351,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                         order: Number.parseInt(event.target.value || "0", 10),
                       }));
                     }}
-                    placeholder="Sort order"
+                    placeholder={t("sortPlaceholder")}
                     min={0}
                   />
                   {productFormErrors.order ? (
@@ -1309,12 +1364,12 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
 
               <div className="space-y-2">
                 <Label htmlFor="product-category">
-                  {PRODUCT_FIELD_LABELS.category}
+                  {t(PRODUCT_FIELD_LABEL_KEYS.category)}
                 </Label>
                 <select
                   id="product-category"
-                  title="Select product category"
-                  aria-label="Select product category"
+                  title={t("selectCategory")}
+                  aria-label={t("selectCategory")}
                   value={productForm.category}
                   onChange={(event) => {
                     clearProductFieldError("category");
@@ -1327,7 +1382,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                 >
                   {PRODUCT_CATEGORY_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
-                      {option.label}
+                      {tMenu(option.labelKey)}
                     </option>
                   ))}
                 </select>
@@ -1339,14 +1394,14 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="product-image-url">Image URL</Label>
+                <Label htmlFor="product-image-url">{t("imageUrl")}</Label>
                 <div className="grid gap-2">
                   <input type="hidden" name="image" value={productForm.image} />
                   <Input
                     id="product-image-url"
                     value={productForm.image}
                     readOnly
-                    placeholder="Image URL"
+                    placeholder={t("imageUrl")}
                   />
                   <CldUploadButton
                     uploadPreset={
@@ -1362,25 +1417,25 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                           : "";
 
                       if (!secureUrl) {
-                        toast.error("Image upload failed.");
+                        toast.error(t("imageUploadFailed"));
                         return;
                       }
 
                       clearProductFieldError("image");
                       setProductForm((prev) => ({ ...prev, image: secureUrl }));
-                      toast.success("Image uploaded");
+                      toast.success(t("imageUploaded"));
                     }}
                     onError={() => {
-                      toast.error("Image upload failed.");
+                      toast.error(t("imageUploadFailed"));
                     }}
                     className="w-fit rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
                   >
-                    Upload image
+                    {t("uploadImage")}
                   </CldUploadButton>
                   {productForm.image ? (
                     <Image
                       src={productForm.image}
-                      alt="Product preview"
+                      alt={t("productPreview")}
                       width={64}
                       height={64}
                       className="h-16 w-16 rounded-md border object-cover"
@@ -1397,7 +1452,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
               <div className="rounded-xl border p-3">
                 <div className="mb-2 flex items-center justify-between">
                   <div>
-                    <h4 className="font-semibold">Sizes</h4>
+                    <h4 className="font-semibold">{t("sizes")}</h4>
                     {productFormErrors.sizes ? (
                       <p className="text-sm text-destructive">
                         {productFormErrors.sizes}
@@ -1415,7 +1470,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                       }));
                     }}
                   >
-                    Add Size
+                    {t("addSize")}
                   </Button>
                 </div>
                 <div className="space-y-2">
@@ -1425,10 +1480,10 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                       className="grid gap-2 md:grid-cols-[1fr_1fr_auto]"
                     >
                       <div className="space-y-2">
-                        <Label>Size</Label>
+                        <Label>{t("size")}</Label>
                         <select
-                          title="Select product size"
-                          aria-label="Select product size"
+                          title={t("selectSize")}
+                          aria-label={t("selectSize")}
                           value={size.name}
                           onChange={(event) => {
                             clearProductFieldError("sizes");
@@ -1449,13 +1504,13 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                         >
                           {PRODUCT_SIZE_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
-                              {option.label}
+                              {tMenu(option.labelKey)}
                             </option>
                           ))}
                         </select>
                       </div>
                       <div className="space-y-2">
-                        <Label>Additional Price</Label>
+                        <Label>{t("additionalPrice")}</Label>
                         <Input
                           type="number"
                           min={0}
@@ -1476,7 +1531,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                               ),
                             }));
                           }}
-                          placeholder="Extra price"
+                          placeholder={t("extraPricePlaceholder")}
                         />
                       </div>
                       <Button
@@ -1492,7 +1547,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                           }));
                         }}
                       >
-                        Remove
+                        {t("remove")}
                       </Button>
                     </div>
                   ))}
@@ -1502,7 +1557,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
               <div className="rounded-xl border p-3">
                 <div className="mb-2 flex items-center justify-between">
                   <div>
-                    <h4 className="font-semibold">Extras</h4>
+                    <h4 className="font-semibold">{t("extras")}</h4>
                     {productFormErrors.extras ? (
                       <p className="text-sm text-destructive">
                         {productFormErrors.extras}
@@ -1520,7 +1575,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                       }));
                     }}
                   >
-                    Add Extra
+                    {t("addExtra")}
                   </Button>
                 </div>
                 <div className="space-y-2">
@@ -1530,10 +1585,10 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                       className="grid gap-2 md:grid-cols-[1fr_1fr_auto]"
                     >
                       <div className="space-y-2">
-                        <Label>Extra Ingredient</Label>
+                        <Label>{t("extraIngredient")}</Label>
                         <select
-                          title="Select extra ingredient"
-                          aria-label="Select extra ingredient"
+                          title={t("selectExtra")}
+                          aria-label={t("selectExtra")}
                           value={extra.name}
                           onChange={(event) => {
                             clearProductFieldError("extras");
@@ -1554,13 +1609,13 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                         >
                           {EXTRA_INGREDIENT_OPTIONS.map((option) => (
                             <option key={option.value} value={option.value}>
-                              {option.label}
+                              {tMenu(option.labelKey)}
                             </option>
                           ))}
                         </select>
                       </div>
                       <div className="space-y-2">
-                        <Label>Additional Price</Label>
+                        <Label>{t("additionalPrice")}</Label>
                         <Input
                           type="number"
                           min={0}
@@ -1581,7 +1636,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                               ),
                             }));
                           }}
-                          placeholder="Extra price"
+                          placeholder={t("extraPricePlaceholder")}
                         />
                       </div>
                       <Button
@@ -1597,7 +1652,7 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                           }));
                         }}
                       >
-                        Remove
+                        {t("remove")}
                       </Button>
                     </div>
                   ))}
@@ -1609,10 +1664,10 @@ const AdminDashboard = ({ locale }: AdminDashboardProps) => {
                   variant="outline"
                   onClick={() => setIsProductModalOpen(false)}
                 >
-                  Cancel
+                  {t("cancel")}
                 </Button>
                 <Button onClick={submitProduct} disabled={isSavingProduct}>
-                  {isSavingProduct ? "Saving..." : "Save Product"}
+                  {isSavingProduct ? t("saving") : t("saveProduct")}
                 </Button>
               </div>
             </div>

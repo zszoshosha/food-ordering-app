@@ -25,27 +25,27 @@ const Contact = () => {
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl">📞</span>
               </div>
-              <h3 className="font-semibold text-lg mb-2">Call Us</h3>
+              <h3 className="font-semibold text-lg mb-2">{t("callUs")}</h3>
               <p className="text-gray-600">{t("phone")}</p>
-              <p className="text-sm text-gray-500 mt-1">11 AM - 11 PM Daily</p>
+              <p className="text-sm text-gray-500 mt-1">{t("dailyHours")}</p>
             </div>
 
             <div className="bg-white p-8 rounded-lg shadow-lg text-center hover:shadow-xl transition">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl">📧</span>
               </div>
-              <h3 className="font-semibold text-lg mb-2">Email Us</h3>
+              <h3 className="font-semibold text-lg mb-2">{t("emailUs")}</h3>
               <p className="text-gray-600">{t("emailAddress")}</p>
-              <p className="text-sm text-gray-500 mt-1">24/7 Support</p>
+              <p className="text-sm text-gray-500 mt-1">{t("support247")}</p>
             </div>
 
             <div className="bg-white p-8 rounded-lg shadow-lg text-center hover:shadow-xl transition">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <span className="text-3xl">📍</span>
               </div>
-              <h3 className="font-semibold text-lg mb-2">Visit Us</h3>
+              <h3 className="font-semibold text-lg mb-2">{t("visitUs")}</h3>
               <p className="text-gray-600">{t("address")}</p>
-              <p className="text-sm text-gray-500 mt-1">Food City, FC 12345</p>
+              <p className="text-sm text-gray-500 mt-1">{t("addressLine2")}</p>
             </div>
           </div>
 

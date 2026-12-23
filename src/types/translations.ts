@@ -48,6 +48,8 @@ export type Translations = {
   auth: {
     login: {
       title: string;
+      subtitle: string;
+      loading: string;
       name: Field;
       email: Field;
       password: Field;
@@ -59,6 +61,8 @@ export type Translations = {
     };
     register: {
       title: string;
+      subtitle: string;
+      loading: string;
       name: Field;
       email: Field;
       password: Field;

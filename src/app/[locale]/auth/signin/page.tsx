@@ -15,21 +15,23 @@ export default async function SignInPage() {
     <main className="min-h-[70vh] flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border bg-card p-6 md:p-8 shadow-sm">
         <div className="mb-6 text-center">
-          <h1 className="text-3xl font-bold text-primary">Welcome back</h1>
+          <h1 className="text-3xl font-bold text-primary">
+            {translations.auth.login.title}
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Sign in to continue your order
+            {translations.auth.login.subtitle}
           </p>
         </div>
 
         <Form translations={translations} />
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{" "}
+          {translations.auth.login.authPrompt.message}{" "}
           <Link
             href={`/${Routes.AUTH}/${Pages.REGISTER}`}
             className="font-semibold text-primary hover:underline"
           >
-            Create one
+            {translations.auth.login.authPrompt.signUpLinkText}
           </Link>
         </p>
       </div>
